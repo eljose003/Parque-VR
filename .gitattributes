@@ -169,3 +169,6 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+# TerrainData is stored as binary; LF normalization would corrupt it.
+# Unity names new terrain data "New Terrain.asset", "New Terrain 1.asset", ...
+New[[:space:]]Terrain*.asset binary
