@@ -1,0 +1,29 @@
+{
+    "name": "SafeZone.Runtime",
+    "rootNamespace": "SafeZone",
+    "references": [
+        "UnityEngine.UI",
+        "Unity.XR.CoreUtils",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.xr.core-utils",
+            "expression": "2.0.0",
+            "define": "SAFEZONE_COREUTILS"
+        },
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.0.0",
+            "define": "SAFEZONE_INPUTSYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}

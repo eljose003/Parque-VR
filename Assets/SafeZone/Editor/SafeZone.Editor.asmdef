@@ -1,0 +1,19 @@
+{
+    "name": "SafeZone.Editor",
+    "rootNamespace": "SafeZone.EditorTools",
+    "references": [
+        "SafeZone.Runtime",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
