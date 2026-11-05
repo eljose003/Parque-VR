@@ -183,6 +183,8 @@ Las fases F1, F2 y F3 pueden avanzar en paralelo una vez cerrada F0.
 
 ### F0. Base técnica
 
+**Avance (rama `feat/zona-interactiva-f0-base`):** hechas las tareas 1, 2, 4, 5 y 6. La escena `Assets/ParqueVR/Scenes/ZonaInteractiva_Modo1.unity` se arma con *Tools → Parque VR → Construir escena Zona Interactiva (F0)*: rig de Meta en la raíz, manos y controles, sin locomoción, `PatientAnchor`, suelo, sol, luz ambiente y niebla de la zona segura, y passthrough que se alterna con la tecla P o el botón B del control derecho. Pasan 3 pruebas nuevas y el APK compila. Faltan el panel de pruebas (7), el README (8), que `Inicio` cargue esta escena y la prueba en el Quest.
+
 **Tarjetas:** cierra lo pendiente de #6 y parte de #7. **Depende de:** nada.
 
 Tareas:

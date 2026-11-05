@@ -1,0 +1,146 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using ParqueVR.Core;
+using ParqueVR.Core.EditorTools;
+using ParqueVR.ZonaInteractiva.Transition;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace ParqueVR.ZonaInteractiva.EditorTools
+{
+    /// <summary>
+    /// F0: construye la escena base de la zona interactiva (rig de Meta para paciente sentado,
+    /// suelo y luz con la línea visual de la zona segura, passthrough con interruptor).
+    /// Terminal:
+    ///   Unity -batchmode -quit -projectPath . -buildTarget Android
+    ///         -executeMethod ParqueVR.ZonaInteractiva.EditorTools.ZonaInteractivaSceneBuilder.BuildFromCommandLine
+    /// </summary>
+    public static class ZonaInteractivaSceneBuilder
+    {
+        public const string ScenePath = "Assets/ParqueVR/Scenes/ZonaInteractiva_Modo1.unity";
+        const string MaterialsFolder = "Assets/ParqueVR/ZonaInteractiva/Art/Materials";
+
+        // Paleta y luz copiadas de la zona segura (plan, sección 1). No se referencian sus archivos.
+        static readonly Color Grass = Hex(0x99BA85);
+        static readonly Color SunColor = Hex(0xFFEDD1);
+        static readonly Color Fog = Hex(0xDBE8E6);
+        static readonly Color AmbientSky = Hex(0xC7DEED), AmbientEquator = Hex(0xB3DBD1), AmbientGround = Hex(0x8C997F);
+
+        [MenuItem("Tools/Parque VR/Construir escena Zona Interactiva (F0)")]
+        public static void Build()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Directory.CreateDirectory(MaterialsFolder);
+
+            ConfigureLighting();
+
+            // Paciente sentado en el origen, mirando a +Z.
+            new GameObject("PatientAnchor");
+
+            var rig = MetaRigBuilder.CreateSeatedRig(withPassthrough: true);
+            new GameObject("Session");
+            new GameObject("ArmRig");
+            new GameObject("Interactive");
+            new GameObject("Stimuli");
+
+            var environment = new GameObject("Environment");
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Ground";
+            ground.transform.SetParent(environment.transform, false);
+            ground.transform.localScale = new Vector3(6f, 1f, 6f); // 60 x 60 m
+            ground.GetComponent<MeshRenderer>().sharedMaterial = MatteMaterial("ZI_Grass", Grass);
+            GameObjectUtility.SetStaticEditorFlags(ground, StaticEditorFlags.BatchingStatic);
+
+            var sun = new GameObject("Sun_WarmAfternoon").AddComponent<Light>();
+            sun.transform.SetParent(environment.transform, false);
+            sun.transform.rotation = Quaternion.Euler(38f, 35f, 0f);
+            sun.type = LightType.Directional;
+            sun.color = SunColor;
+            sun.intensity = 1.15f;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.55f;
+            RenderSettings.sun = sun;
+
+            var passthrough = new GameObject("Passthrough").AddComponent<PassthroughToggle>();
+            passthrough.layer = rig.passthrough;
+            passthrough.rigCamera = rig.centerEye;
+            passthrough.environment = environment;
+
+            new GameObject("Debug").AddComponent<NoHeadsetPreview>();
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AddToBuildSettings();
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Parque VR] Escena creada en {ScenePath}.");
+        }
+
+        public static void BuildFromCommandLine()
+        {
+            try { Build(); }
+            catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
+        static void ConfigureLighting()
+        {
+            var sky = new Material(Shader.Find("Skybox/Procedural")) { name = "ZI_Sky" };
+            sky.SetColor("_SkyTint", new Color(0.62f, 0.78f, 0.88f));
+            sky.SetColor("_GroundColor", new Color(0.66f, 0.72f, 0.62f));
+            sky.SetFloat("_AtmosphereThickness", 0.55f);
+            sky.SetFloat("_Exposure", 1.25f);
+            sky.SetFloat("_SunSize", 0.02f);
+            RenderSettings.skybox = SaveMaterial(sky);
+
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = AmbientSky;
+            RenderSettings.ambientEquatorColor = AmbientEquator;
+            RenderSettings.ambientGroundColor = AmbientGround;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = Fog;
+            RenderSettings.fogStartDistance = 45f;
+            RenderSettings.fogEndDistance = 150f;
+        }
+
+        static Material MatteMaterial(string name, Color color)
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name, enableInstancing = true };
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Metallic", 0f);
+            m.SetFloat("_Smoothness", 0.05f);
+            m.SetFloat("_SpecularHighlights", 0f);
+            m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            return SaveMaterial(m);
+        }
+
+        static Material SaveMaterial(Material m)
+        {
+            string path = $"{MaterialsFolder}/{m.name}.mat";
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (existing != null)
+            {
+                existing.shader = m.shader;
+                existing.CopyPropertiesFromMaterial(m);
+                EditorUtility.SetDirty(existing);
+                return existing;
+            }
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        static void AddToBuildSettings()
+        {
+            var scenes = EditorBuildSettings.scenes.Where(s => s.path != ScenePath && File.Exists(s.path)).ToList();
+            scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        static Color Hex(int rgb) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
+    }
+}
