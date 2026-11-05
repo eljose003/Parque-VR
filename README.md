@@ -1,0 +1,81 @@
+# Parque VR
+
+App de realidad virtual para Meta Quest 3 que acompaña la rehabilitación de pacientes con quemaduras y alodinia. Tiene dos zonas:
+
+- **Zona interactiva:** el paciente, sentado en un parque low-poly, recolecta flores y recibe estímulos graduales sobre un brazo virtual. Está en construcción; ver el [plan de desarrollo](docs/zona-interactiva/plan-desarrollo.md).
+- **Zona segura:** un parque tranquilo con respiración guiada, al que el paciente puede ir en cualquier momento.
+
+## Requisitos
+
+- **Unity 6000.6.2f1** desde Unity Hub, con el módulo **Android Build Support** (incluye Android SDK, NDK y OpenJDK). Sin ese módulo el proyecto abre, pero no compila para el Quest.
+- **Git LFS:** `brew install git-lfs` y luego `git lfs install`, antes de clonar.
+- **Meta Quest 3** con el modo desarrollador activo y un cable USB-C.
+
+## Abrir el proyecto
+
+1. Clona el repo y ábrelo desde Unity Hub con la versión 6000.6.2f1.
+2. La primera vez, Unity descarga los paquetes de Meta (Meta XR SDK 207) desde el registro de Meta, que ya está configurado en `Packages/manifest.json`. Toma unos minutos.
+3. Al abrir aparecen algunos avisos de paquetes de terceros (Nature Pack, Playground, mariposas, Movement SDK). No afectan al proyecto.
+
+## Escenas
+
+Todas en `Assets/ParqueVR/Scenes/`.
+
+| Escena | Para qué |
+|---|---|
+| `Inicio.unity` | Primera escena del APK. Tiene el rig de Meta y carga encima la zona segura. En la fase F8 pasará a cargar la zona interactiva. |
+| `ZonaInteractiva_Modo1.unity` | Zona interactiva. Por ahora tiene la base de la fase F0: rig, suelo, luz y passthrough. |
+
+La zona segura original está en `Assets/SafeZone/Scenes/ZonaSegura_Parque.unity`. **No se editan archivos de `Assets/SafeZone/`.** `Inicio` la carga sin modificarla.
+
+**Probar sin visor:** abre una escena y aprieta Play. La cámara queda a la altura de una persona sentada. Mantén el botón derecho del ratón para mirar alrededor. En la zona interactiva, la tecla **P** alterna entre el parque y el passthrough.
+
+## Herramientas (menú *Tools → Parque VR*)
+
+| Opción | Qué hace |
+|---|---|
+| Configurar Meta XR SDK | Vuelve a aplicar la configuración de Meta: OpenXR, manos y controles, y ajustes recomendados. |
+| Construir escena Inicio | Regenera `Inicio.unity`. |
+| Construir escena Zona Interactiva (F0) | Regenera `ZonaInteractiva_Modo1.unity`. |
+| Compilar APK para Quest | Genera `Builds/Android/ParqueVR.apk`, que arranca en `Inicio`. |
+| Compilar APK (empieza en Zona Interactiva) | Genera `Builds/Android/ParqueVR_ZonaInteractiva.apk`, que arranca en la zona interactiva. |
+
+## Compilar e instalar en el Quest
+
+1. Compila desde el menú de arriba, o desde la terminal con el editor cerrado:
+
+   ```bash
+   /Applications/Unity/Hub/Editor/6000.6.2f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -nographics -projectPath . -buildTarget Android -executeMethod ParqueVR.Core.EditorTools.ParqueVRBuild.BuildAndroidFromCommandLine -logFile build.log
+   ```
+
+2. Conecta el Quest por USB y acepta en el visor el aviso de depuración USB.
+3. Instala el APK. `adb` viene con el módulo de Android de Unity:
+
+   ```bash
+   /Applications/Unity/Hub/Editor/6000.6.2f1/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb install -r Builds/Android/ParqueVR.apk
+   ```
+
+4. En el visor, abre la app desde *Biblioteca → Orígenes desconocidos*.
+
+En Windows, la ruta de Unity es `C:\Program Files\Unity\Hub\Editor\6000.6.2f1\Editor\Unity.exe`, y `adb` está en `...\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe`.
+
+## Pruebas
+
+Las pruebas automáticas corren en el editor, sin visor (*Window → General → Test Runner → PlayMode*), o desde la terminal con el editor cerrado:
+
+```bash
+/Applications/Unity/Hub/Editor/6000.6.2f1/Unity.app/Contents/MacOS/Unity -batchmode -projectPath . -buildTarget Android -runTests -testPlatform PlayMode -testResults resultados.xml
+```
+
+## Estructura
+
+```
+Assets/ParqueVR/
+├─ Scenes/            escenas del proyecto
+├─ Core/              común a todo el proyecto: configuración de Meta, compilación y vista sin visor
+├─ ZonaSegura/        adaptador que abre la zona segura con el rig de Meta
+└─ ZonaInteractiva/   zona interactiva
+docs/zona-interactiva/  diseño de la sesión y plan de desarrollo
+```
+
+Las tareas están en el [proyecto de GitHub](https://github.com/users/eljose003/projects/2).

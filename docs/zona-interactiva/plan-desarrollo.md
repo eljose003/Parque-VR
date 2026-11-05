@@ -183,7 +183,7 @@ Las fases F1, F2 y F3 pueden avanzar en paralelo una vez cerrada F0.
 
 ### F0. Base técnica
 
-**Avance (rama `feat/zona-interactiva-f0-base`):** hechas las tareas 1, 2, 4, 5 y 6. La escena `Assets/ParqueVR/Scenes/ZonaInteractiva_Modo1.unity` se arma con *Tools → Parque VR → Construir escena Zona Interactiva (F0)*: rig de Meta en la raíz, manos y controles, sin locomoción, `PatientAnchor`, suelo, sol, luz ambiente y niebla de la zona segura, y passthrough que se alterna con la tecla P o el botón B del control derecho. Pasan 3 pruebas nuevas y el APK compila. Faltan el panel de pruebas (7), el README (8), que `Inicio` cargue esta escena y la prueba en el Quest.
+**Avance (rama `feat/zona-interactiva-f0-base`):** hechas las tareas 1 a 6 y la 8. La escena `Assets/ParqueVR/Scenes/ZonaInteractiva_Modo1.unity` se arma con *Tools → Parque VR → Construir escena Zona Interactiva (F0)*: rig de Meta en la raíz, manos y controles, sin locomoción, `PatientAnchor`, suelo, sol, luz ambiente y niebla de la zona segura, y passthrough que se alterna con la tecla P o el botón B del control derecho. Pasan 3 pruebas nuevas y el APK compila. La tarea 7 pasó a F3 y el cambio de `Inicio` a F8, porque dependen de esas fases. Falta la prueba en el Quest.
 
 **Tarjetas:** cierra lo pendiente de #6 y parte de #7. **Depende de:** nada.
 
@@ -198,9 +198,9 @@ Tareas:
    - `PatientAnchor` en el origen, mirando a +Z.
    - Suelo plano y la luz de la línea visual, sin entorno todavía.
 5. Activar el passthrough en la configuración de Meta (*Insight Passthrough*) y agregar un `OVRPassthroughLayer` al rig. En esta fase solo se prueba que funcione, sin transición.
-6. Agregar la escena a Build Settings como primera escena.
-7. Crear el panel de pruebas (`Debug`) con atajos de teclado en el editor y un menú en la palma, para saltar de fase y cambiar de nivel durante las pruebas.
-8. Escribir en el README cómo compilar e instalar en el Quest 3. Es un criterio de #6 que no está cumplido.
+6. Agregar la escena a Build Settings, después de `Inicio`. Para probarla en el visor, *Compilar APK (empieza en Zona Interactiva)* genera un APK que arranca en ella.
+7. **Movida a F3 (tarea 9).** El panel de pruebas sirve para saltar de fase y cambiar de nivel, y eso lo maneja el orquestador de F3.
+8. Escribir en el README cómo compilar e instalar en el Quest 3. Es un criterio de #6. Hecho: `README.md` en la raíz del repo.
 
 **Entregable:** APK que abre la escena en el Quest 3. Se ven las manos, se puede alternar entre passthrough y el suelo vacío, y la vista no se mueve sola.
 
@@ -307,7 +307,7 @@ Tareas:
    - La escalera sube a la mitad de la fase.
    - Volver de la zona segura baja un nivel y bloquea la subida.
    - El tiempo en la zona segura no descuenta tiempo de la sesión.
-9. **Panel de pruebas.** Muestra el estado en vivo y permite saltar de fase.
+9. **Panel de pruebas** (antes en F0). Muestra el estado en vivo y permite saltar de fase y cambiar de nivel, con atajos de teclado en el editor y un menú en la palma.
 
 **Entregable:** en el visor, el panel de pruebas recorre una sesión completa de 9 min con textos de marcador en lugar de contenido, y se puede pausar y reanudar.
 
@@ -433,20 +433,21 @@ Tareas comunes:
 
 Tareas:
 
-1. **Conexión de todo.** El orquestador maneja la apertura, las etapas del brazo, las flores y los estímulos. Una sesión corre de punta a punta sin el panel de pruebas.
-2. **Activación de la zona segura**, sin voz:
+1. **`Inicio` carga la zona interactiva.** Hasta esta fase carga la zona segura, para poder probarla en el visor. Ahora pasa a cargar la zona interactiva y a precargar la zona segura apagada (tarea 6).
+2. **Conexión de todo.** El orquestador maneja la apertura, las etapas del brazo, las flores y los estímulos. Una sesión corre de punta a punta sin el panel de pruebas.
+3. **Activación de la zona segura**, sin voz:
    - Un botón grande en la palma de la mano sana, que también se activa con la mirada.
    - Un gesto definido con el grupo, por ejemplo la palma abierta hacia la cara durante 2 s.
    - Un atajo del terapeuta en el panel de pruebas.
    - Todos llaman a la misma acción del orquestador. Mientras dura una transición, se ignoran nuevas activaciones.
-3. **Transición gradual de entrada** (detalle en la tabla de abajo).
-4. **Transición gradual de vuelta** (detalle en la tabla de abajo).
-5. **Precarga.** Medir cuánto tarda la carga de la zona segura en el visor. Propuesta:
+4. **Transición gradual de entrada** (detalle en la tabla de abajo).
+5. **Transición gradual de vuelta** (detalle en la tabla de abajo).
+6. **Precarga.** Medir cuánto tarda la carga de la zona segura en el visor. Propuesta:
    - Precargarla durante la preparación, cuando el paciente todavía ve la sala real.
    - Apagar sus objetos apenas termina de cargar. Así su luz y su interfaz no aparecen y su lógica de inicio no corre todavía.
    - Al pedir la zona segura, solo se encienden. Un tirón de carga en medio de la sesión se nota en el visor aunque la pantalla esté cubierta.
-6. **Brazo visible** (#21). El brazo vive fuera de la raíz del parque, así que sigue activo en la zona segura. Su material se dibuja por encima de los fundidos, incluido el que agrega la zona segura, para que no desaparezca durante la transición. Esto se resuelve desde el material del brazo, sin tocar la zona segura.
-7. **Prueba interna 2 (#16).** Sesión completa, con entradas a la zona segura desde cada etapa y fase, midiendo la duración real.
+7. **Brazo visible** (#21). El brazo vive fuera de la raíz del parque, así que sigue activo en la zona segura. Su material se dibuja por encima de los fundidos, incluido el que agrega la zona segura, para que no desaparezca durante la transición. Esto se resuelve desde el material del brazo, sin tocar la zona segura.
+8. **Prueba interna 2 (#16).** Sesión completa, con entradas a la zona segura desde cada etapa y fase, midiendo la duración real.
 
 #### Diseño de la transición gradual
 

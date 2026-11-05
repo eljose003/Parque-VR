@@ -16,16 +16,39 @@ namespace ParqueVR.Core.EditorTools
     {
         const string OutputPath = "Builds/Android/ParqueVR.apk";
 
+        const string ZonaInteractivaScene = "Assets/ParqueVR/Scenes/ZonaInteractiva_Modo1.unity";
+
         [MenuItem("Tools/Parque VR/Compilar APK para Quest")]
-        public static void BuildAndroid()
+        public static void BuildAndroid() => Build(null, OutputPath);
+
+        /// <summary>
+        /// APK de prueba que arranca en la zona interactiva, mientras Inicio todavía carga la
+        /// zona segura (eso cambia en F8).
+        /// </summary>
+        [MenuItem("Tools/Parque VR/Compilar APK (empieza en Zona Interactiva)")]
+        public static void BuildAndroidZonaInteractiva() =>
+            Build(ZonaInteractivaScene, "Builds/Android/ParqueVR_ZonaInteractiva.apk");
+
+        public static void BuildAndroidZonaInteractivaFromCommandLine()
         {
-            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
-            if (scenes.Length == 0) throw new Exception("No hay escenas activas en Build Settings.");
+            try { BuildAndroidZonaInteractiva(); }
+            catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
+        static void Build(string firstScene, string outputPath)
+        {
+            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToList();
+            if (firstScene != null)
+            {
+                scenes.Remove(firstScene);
+                scenes.Insert(0, firstScene);
+            }
+            if (scenes.Count == 0) throw new Exception("No hay escenas activas en Build Settings.");
 
             var options = new BuildPlayerOptions
             {
-                scenes = scenes,
-                locationPathName = OutputPath,
+                scenes = scenes.ToArray(),
+                locationPathName = outputPath,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
                 options = BuildOptions.Development,
