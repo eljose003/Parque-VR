@@ -427,7 +427,7 @@ Tareas comunes:
 
 ### F8. Sesión completa y zona segura
 
-**Tarjetas:** #23, la tarjeta que reemplace a #14 (sin voz) y prueba interna 2 (#16). **Depende de:** F3 a F7.
+**Tarjetas:** #23, #31 (activación sin voz, reemplaza a la #14) y prueba interna 2 (#16). **Depende de:** F3 a F7.
 
 Tareas:
 

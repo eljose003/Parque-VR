@@ -57,7 +57,7 @@ stateDiagram-v2
     Cierre --> PostSesion
     PostSesion --> [*]
 
-    Etapa1 --> ZonaSegura: voz, botón, gesto o terapeuta
+    Etapa1 --> ZonaSegura: botón, mirada, gesto o terapeuta
     Etapa2 --> ZonaSegura
     Etapa3 --> ZonaSegura
     ZonaSegura --> Etapa1: vuelve al punto exacto
@@ -180,7 +180,7 @@ La escalera ordena los estímulos de menor a mayor contacto con el brazo afectad
 
 ## Enganche con la zona segura
 
-Lo define el diseño de la zona segura (#18) y lo implementan #14 y #23. Desde la zona interactiva aplica lo siguiente:
+Lo define el diseño de la zona segura (#18) y lo implementan #31 y #23. Desde la zona interactiva aplica lo siguiente:
 
 - Se puede entrar desde la entrada, cualquier etapa y fase, y el cierre.
 - Al entrar se congelan los estímulos, los timers de fase y el progreso de flores.
