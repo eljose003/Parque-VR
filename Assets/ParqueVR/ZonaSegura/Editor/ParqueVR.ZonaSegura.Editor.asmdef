@@ -1,0 +1,20 @@
+{
+    "name": "ParqueVR.ZonaSegura.Editor",
+    "rootNamespace": "ParqueVR.ZonaSegura.EditorTools",
+    "references": [
+        "ParqueVR.ZonaSegura",
+        "ParqueVR.Core",
+        "Oculus.VR"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

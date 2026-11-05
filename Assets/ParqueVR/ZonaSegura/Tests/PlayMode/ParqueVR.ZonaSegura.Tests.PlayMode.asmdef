@@ -1,0 +1,25 @@
+{
+    "name": "ParqueVR.ZonaSegura.Tests.PlayMode",
+    "rootNamespace": "ParqueVR.ZonaSegura.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "ParqueVR.ZonaSegura",
+        "ParqueVR.Core",
+        "SafeZone.Runtime",
+        "Oculus.VR"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
