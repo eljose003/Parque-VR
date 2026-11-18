@@ -37,7 +37,8 @@ namespace ParqueVR.ZonaInteractiva.Tests
             Assert.AreEqual(ParqueVR.ZonaInteractiva.Session.StepKind.Preparation, orchestrator.Machine.Step.kind,
                 "La sesión espera la calibración del brazo en la preparación.");
 
-            var label = Object.FindObjectsByType<UnityEngine.UI.Text>().FirstOrDefault(t => t.name == "Label");
+            var label = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.DebugTools.SessionDebugPanel>()
+                .GetComponentsInChildren<UnityEngine.UI.Text>(true).FirstOrDefault(t => t.name == "Label"); // la zona segura también tiene textos «Label»
             Assert.IsNotNull(label, "Falta el panel de pruebas.");
             StringAssert.Contains("Preparación", label.text);
 

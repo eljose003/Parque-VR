@@ -5,7 +5,8 @@
         "ParqueVR.ZonaInteractiva",
         "ParqueVR.Core",
         "ParqueVR.Core.Editor",
-        "Oculus.VR"
+        "Oculus.VR",
+        "ParqueVR.ZonaSegura"
     ],
     "includePlatforms": [
         "Editor"

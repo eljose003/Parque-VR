@@ -18,7 +18,7 @@ namespace ParqueVR.ZonaSegura.Tests
         public IEnumerator SafeZoneAloneRendersToDisplay() => CheckScene("ZonaSegura_Parque");
 
         [UnityTest]
-        public IEnumerator InicioRendersToDisplay() => CheckScene("Inicio");
+        public IEnumerator SafeZoneTestSceneRendersToDisplay() => CheckScene("ZonaSegura_Prueba");
 
         static IEnumerator CheckScene(string scene)
         {

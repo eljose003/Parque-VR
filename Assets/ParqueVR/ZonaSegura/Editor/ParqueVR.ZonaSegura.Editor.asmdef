@@ -4,7 +4,8 @@
     "references": [
         "ParqueVR.ZonaSegura",
         "ParqueVR.Core",
-        "Oculus.VR"
+        "Oculus.VR",
+        "ParqueVR.Core.Editor"
     ],
     "includePlatforms": [
         "Editor"

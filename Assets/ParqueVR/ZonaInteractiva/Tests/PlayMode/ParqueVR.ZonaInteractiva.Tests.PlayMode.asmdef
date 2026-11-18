@@ -6,7 +6,9 @@
         "UnityEditor.TestRunner",
         "ParqueVR.ZonaInteractiva",
         "ParqueVR.Core",
-        "Oculus.VR"
+        "Oculus.VR",
+        "SafeZone.Runtime",
+        "ParqueVR.ZonaSegura"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

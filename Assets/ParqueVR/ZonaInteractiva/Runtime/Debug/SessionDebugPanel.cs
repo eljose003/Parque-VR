@@ -11,6 +11,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
     ///   Editor:  N siguiente paso · Espacio pausar · Z entrar/salir de la zona segura
     ///            + / - nivel de la escalera · H mostrar u ocultar
     ///            I / D brazo afectado izquierdo o derecho · K calibrar con medidas por defecto
+    ///            T terminar la sesión desde la zona segura
     ///   Quest:   A siguiente paso · X pausar · Y entrar/salir de la zona segura
     ///
     /// El menú en la palma queda pendiente. No usa vibración.
@@ -47,6 +48,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             bool pause = OVRInput.GetDown(OVRInput.Button.One, OVRInput.Controller.LTouch);
             bool safe = OVRInput.GetDown(OVRInput.Button.Two, OVRInput.Controller.LTouch);
             int levelDelta = 0;
+            bool endFromSafeZone = false;
 
             if (kb != null)
             {
@@ -56,6 +58,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
                 if (kb.equalsKey.wasPressedThisFrame || kb.numpadPlusKey.wasPressedThisFrame) levelDelta = 1;
                 if (kb.minusKey.wasPressedThisFrame || kb.numpadMinusKey.wasPressedThisFrame) levelDelta = -1;
                 if (kb.hKey.wasPressedThisFrame) visible = !visible;
+                endFromSafeZone |= kb.tKey.wasPressedThisFrame;
                 if (calibrator != null)
                 {
                     if (kb.iKey.wasPressedThisFrame) calibrator.SetSide(ArmSide.Left);
@@ -67,7 +70,14 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             if (!m.Started) { if (next) m.Start(); return; }
             if (next) m.SkipStep();
             if (pause) m.SetPaused(!m.Paused);
-            if (safe) { if (m.InSafeZone) m.ExitSafeZone(); else m.EnterSafeZone(); }
+            if (safe)
+            {
+                // Con el puente, el paso es gradual y abre la zona segura de verdad.
+                var bridge = FindAnyObjectByType<SafeZoneBridge.SafeZoneBridge>();
+                if (bridge != null) { if (bridge.InSafeZone) bridge.RequestReturn(); else bridge.RequestEnter(); }
+                else if (m.InSafeZone) m.ExitSafeZone(); else m.EnterSafeZone();
+            }
+            if (endFromSafeZone) FindAnyObjectByType<SafeZoneBridge.SafeZoneBridge>()?.RequestReturn(endSession: true);
             if (levelDelta != 0) m.ForceLevel(m.Level + levelDelta);
         }
 

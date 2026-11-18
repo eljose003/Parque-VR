@@ -13,12 +13,12 @@ using UnityEngine.TestTools;
 namespace ParqueVR.ZonaSegura.Tests
 {
     /// <summary>
-    /// Abre la escena Inicio y comprueba que la zona segura funcione con el rig de Meta
+    /// Abre la escena ZonaSegura_Prueba y comprueba que la zona segura funcione con el rig de Meta
     /// sin haber modificado sus archivos. Corre en el editor, sin visor.
     /// </summary>
-    public class InicioSceneTests
+    public class SafeZoneTestSceneTests
     {
-        const string LauncherScene = "Inicio";
+        const string LauncherScene = "ZonaSegura_Prueba";
         const string SafeZoneScene = "ZonaSegura_Parque";
 
         [UnitySetUp]

@@ -8,7 +8,9 @@ using ParqueVR.ZonaInteractiva.Arm;
 using ParqueVR.ZonaInteractiva.DebugTools;
 using ParqueVR.ZonaInteractiva.Flowers;
 using ParqueVR.ZonaInteractiva.Session;
+using ParqueVR.ZonaInteractiva.SafeZoneBridge;
 using ParqueVR.ZonaInteractiva.Stimuli;
+using ParqueVR.ZonaSegura;
 using ParqueVR.ZonaInteractiva.Transition;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -104,6 +106,8 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             reveal.ground = ground.transform;
             reveal.skyDome = SkyDome(environment.transform);
 
+            BuildSafeZoneBridge(orchestrator, rig, reveal, environment, stimuliRoot);
+
             var debug = new GameObject("Debug");
             debug.AddComponent<NoHeadsetPreview>();
             var panel = debug.AddComponent<SessionDebugPanel>();
@@ -111,7 +115,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             panel.calibrator = calibrator;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            AddToBuildSettings();
+            BuildScenes.Sync();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Parque VR] Escena creada en {ScenePath}.");
         }
@@ -139,7 +143,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             m.SetFloat("_ZWrite", 0f);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            m.renderQueue = (int)RenderQueue.Transparent;
+            m.renderQueue = 4001; // por encima de los fundidos crema: el brazo sigue visible (#21)
             return SaveMaterial(m);
         }
 
@@ -306,6 +310,55 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             director.branchPoint = branch;
         }
 
+        /// <summary>
+        /// F8: puente con la zona segura. Precarga la zona segura apagada, la abre con el gesto o
+        /// el terapeuta y vuelve al mismo punto de la sesión, con fundidos crema.
+        /// </summary>
+        static void BuildSafeZoneBridge(SessionOrchestrator orchestrator, MetaRigBuilder.Rig rig, ParkReveal reveal,
+            GameObject environment, GameObject stimuli)
+        {
+            var go = new GameObject("SafeZoneBridge");
+            var fader = go.AddComponent<CreamFader>();
+            fader.material = SaveMaterial(new Material(Shader.Find("Sprites/Default")) { name = "ZI_CreamFade" });
+
+            var bridge = go.AddComponent<SafeZoneBridge.SafeZoneBridge>();
+            bridge.orchestrator = orchestrator;
+            bridge.rig = rig.root.transform;
+            bridge.rigCamera = rig.centerEye;
+            bridge.fader = fader;
+            bridge.reveal = reveal;
+            bridge.hideInSafeZone.Add(environment);
+            bridge.hideInSafeZone.Add(GameObject.Find("Interactive"));
+            bridge.hideInSafeZone.Add(stimuli);
+
+            var rayMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/ParqueVR/ZonaSegura/Materials/PVR_PointerRay.mat");
+            foreach (var (name, hand, anchor, controller) in new[]
+                     { ("Left", rig.leftHand, rig.leftController, OVRInput.Controller.LTouch),
+                       ("Right", rig.rightHand, rig.rightController, OVRInput.Controller.RTouch) })
+            {
+                var p = new GameObject($"SafeZonePointer_{name}");
+                p.transform.SetParent(go.transform, false);
+                var line = p.AddComponent<LineRenderer>();
+                line.widthMultiplier = 0.004f;
+                line.sharedMaterial = rayMaterial;
+                line.shadowCastingMode = ShadowCastingMode.Off;
+                line.enabled = false;
+                var pointer = p.AddComponent<MetaDwellPointer>();
+                pointer.hand = hand;
+                pointer.controllerAnchor = anchor;
+                pointer.controller = controller;
+                pointer.line = line;
+                pointer.enabled = false; // solo en la zona segura
+                bridge.pointers.Add(pointer);
+
+                var gesture = new GameObject($"SafeZoneGesture_{name}").AddComponent<SafeZoneGesture>();
+                gesture.transform.SetParent(go.transform, false);
+                gesture.hand = hand;
+                gesture.ringMaterial = MatteMaterial("ZI_GestureRing", ParkPalette.Cream);
+                bridge.gestures.Add(gesture);
+            }
+        }
+
         static SessionConfig GetOrCreateConfig()
         {
             var config = AssetDatabase.LoadAssetAtPath<SessionConfig>(ConfigPath);
@@ -366,12 +419,6 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             return m;
         }
 
-        static void AddToBuildSettings()
-        {
-            var scenes = EditorBuildSettings.scenes.Where(s => s.path != ScenePath && File.Exists(s.path)).ToList();
-            scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
-        }
 
         static Color Hex(int rgb) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
     }

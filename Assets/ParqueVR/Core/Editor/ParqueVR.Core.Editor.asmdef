@@ -2,6 +2,7 @@
     "name": "ParqueVR.Core.Editor",
     "rootNamespace": "ParqueVR.Core.EditorTools",
     "references": [
+        "ParqueVR.Core",
         "Oculus.VR",
         "Oculus.VR.Editor",
         "Unity.XR.OpenXR",
