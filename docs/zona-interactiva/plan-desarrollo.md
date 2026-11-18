@@ -183,7 +183,7 @@ Las fases F1, F2 y F3 pueden avanzar en paralelo una vez cerrada F0.
 
 ### F0. Base técnica
 
-**Avance (rama `feat/zona-interactiva-f0-base`):** hechas las tareas 1 a 6 y la 8. La escena `Assets/ParqueVR/Scenes/ZonaInteractiva_Modo1.unity` se arma con *Tools → Parque VR → Construir escena Zona Interactiva (F0)*: rig de Meta en la raíz, manos y controles, sin locomoción, `PatientAnchor`, suelo, sol, luz ambiente y niebla de la zona segura, y passthrough que se alterna con la tecla P o el botón B del control derecho. Pasan 3 pruebas nuevas y el APK compila. La tarea 7 pasó a F3 y el cambio de `Inicio` a F8, porque dependen de esas fases. Falta la prueba en el Quest.
+**Avance (rama `feat/zona-interactiva-f0-base`):** hechas las tareas 1 a 6 y la 8. La escena `Assets/ParqueVR/Scenes/ZonaInteractiva_Modo1.unity` se arma con *Tools → Parque VR → Construir escena Zona Interactiva (F0)*: rig de Meta en la raíz, manos y controles, sin locomoción, `PatientAnchor`, suelo, sol, luz ambiente y niebla de la zona segura, y passthrough que se alterna con la tecla P o el botón B del control derecho. Pasan 3 pruebas nuevas y el APK compila. La tarea 7 pasó a F3 y el cambio de `Inicio` a F8, porque dependen de esas fases. El grupo lo probó en el Quest el 18 de noviembre de 2026 y funciona.
 
 **Tarjetas:** cierra lo pendiente de #6 y parte de #7. **Depende de:** nada.
 
@@ -207,9 +207,9 @@ Tareas:
 **Listo cuando:**
 
 - [ ] Cualquier integrante compila e instala siguiendo el README.
-- [ ] Las manos aparecen sin mandos y no vibran.
-- [ ] No hay locomoción ni giro.
-- [ ] El passthrough se activa y desactiva.
+- [x] Las manos aparecen sin mandos y no vibran.
+- [x] No hay locomoción ni giro.
+- [x] El passthrough se activa y desactiva.
 
 ### F1. Entorno con la línea visual
 
