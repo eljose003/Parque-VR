@@ -38,6 +38,8 @@ namespace ParqueVR.ZonaInteractiva.Arm
         public Vector3 Elbow { get; private set; }
         public Vector3 Wrist { get; private set; }
         public float Visibility { get; private set; }
+        /// <summary>Velocidad de la muñeca virtual (m/s): si es alta, lo posado sobre el brazo se suelta.</summary>
+        public float WristSpeed { get; private set; }
 
         Transform forearm;
         MeshRenderer forearmRenderer;
@@ -79,7 +81,9 @@ namespace ParqueVR.ZonaInteractiva.Arm
             if (tracked)
             {
                 untrackedFor = 0f;
-                Wrist = toVirtual.MultiplyPoint3x4(hand.transform.position);
+                Vector3 wrist = toVirtual.MultiplyPoint3x4(hand.transform.position);
+                WristSpeed = dt > 0f && Wrist != Vector3.zero ? Vector3.Distance(wrist, Wrist) / dt : 0f;
+                Wrist = wrist;
                 // El seguimiento de cuerpo describe el brazo real: solo sirve cuando el virtual lo copia.
                 Elbow = direct ? ComputeElbow(Wrist) : EstimatedElbow(Wrist);
                 PlaceForearm(Elbow, Wrist);

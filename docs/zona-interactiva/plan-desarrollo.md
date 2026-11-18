@@ -455,6 +455,14 @@ Tareas:
 
 ### F7. Estímulos
 
+**Avance (rama `feat/zona-interactiva-f7-estimulos`):** hechos los pasos F7a a F7e en código. Falta probarlos en el visor. El código está en `Runtime/Stimuli/`.
+- **Director:** sigue la tabla de niveles del diseño y solo actúa en la fase tranquila. Al salir de ella, lo posado cae con calma y las criaturas se van.
+- **Hojas y semillas:** las hojas son verdes y amarillo claro, y las semillas, estrellas color crema. Son objetos con vaivén (no partículas). Se posan sobre los 8 puntos de apoyo del brazo entrando desde arriba y de costado. Si la muñeca supera 1 m/s, se sueltan.
+- **Viento:** solo sonido, generado por código, que sube 2 s antes de cada ráfaga. El shader de Nicrom sigue pendiente desde F1.
+- **Pájaro y mariposa:** low-poly hechos por código, provisorios hasta decidir los modelos. El pájaro llega a la rama baja del árbol cercano y se va si el paciente lo mira 1,5 s o acerca la mano, soltando hojas. La mariposa, en azul claro, ronda al paciente y se posa entre 5 y 10 s, una vez por fase.
+- **Pruebas:** pasan 6 pruebas PlayMode nuevas.
+- **Falta:** probarlo en el Quest (que ningún movimiento sea brusco ni sorpresivo y que el rendimiento aguante en el nivel 3) y validar con el grupo el sonido del viento y los modelos.
+
 **Tarjetas:** #10. **Depende de:** F1, F2 y F3. **Necesita:** decisiones 3 y 5 del diseño.
 
 Se construye en pasos, de menor a mayor contacto, siguiendo la escalera. Cada paso es un entregable propio.

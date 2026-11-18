@@ -8,6 +8,7 @@ using ParqueVR.ZonaInteractiva.Arm;
 using ParqueVR.ZonaInteractiva.DebugTools;
 using ParqueVR.ZonaInteractiva.Flowers;
 using ParqueVR.ZonaInteractiva.Session;
+using ParqueVR.ZonaInteractiva.Stimuli;
 using ParqueVR.ZonaInteractiva.Transition;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -68,7 +69,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             calibrator.arm = arm;
             calibrator.orchestrator = orchestrator;
             BuildFlowers(orchestrator, arm, rig, stages);
-            new GameObject("Stimuli");
+            var stimuliRoot = new GameObject("Stimuli");
 
             var environment = new GameObject("Environment");
             // Suelo circular de radio 1, escalado por la apertura del parque (F6) hasta 45 m.
@@ -89,6 +90,8 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             RenderSettings.sun = sun;
 
             EnvironmentBuilder.Build(environment.transform, MatteMaterial);
+
+            BuildStimuli(stimuliRoot, orchestrator, arm, environment.transform);
 
             var reveal = new GameObject("Passthrough").AddComponent<ParkReveal>();
             reveal.orchestrator = orchestrator;
@@ -272,6 +275,35 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             rend.sharedMaterial = SaveMaterial(mat);
             go.SetActive(false);
             return rend;
+        }
+
+        /// <summary>F7: director de estímulos, con la rama del árbol cercano para el pájaro.</summary>
+        static void BuildStimuli(GameObject root, SessionOrchestrator orchestrator, VirtualArm arm, Transform environment)
+        {
+            var director = root.AddComponent<StimulusDirector>();
+            director.orchestrator = orchestrator;
+            director.arm = arm;
+            director.patientAnchor = GameObject.Find("PatientAnchor").transform;
+            director.leafGreen = MatteMaterial("ZI_LeafGreen", ParkPalette.GrassMint);
+            director.leafYellow = MatteMaterial("ZI_LeafYellow", ParkPalette.FlowerCenter);
+            director.seed = MatteMaterial("ZI_Seed", ParkPalette.Cream);
+            director.birdBody = MatteMaterial("ZI_BirdBody", ParkPalette.MetalSage);
+            director.birdWing = MatteMaterial("ZI_BirdWing", ParkPalette.RoofSageGray);
+            director.butterflyWing = MatteMaterial("ZI_ButterflyWing", ParkPalette.Hex(0xA8C8EC)); // azul claro
+
+            // Rama baja: en la copa del árbol cercano, del lado que mira al paciente.
+            var tree = environment.Find("Nearby/Tree_Near");
+            var branch = new GameObject("BranchPoint").transform;
+            branch.SetParent(root.transform, false);
+            if (tree != null)
+            {
+                Bounds b = tree.GetComponentInChildren<Renderer>().bounds;
+                foreach (var r in tree.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+                Vector3 toPatient = Vector3.ProjectOnPlane(-tree.position, Vector3.up).normalized;
+                branch.position = new Vector3(b.center.x, Mathf.Min(b.max.y * 0.6f, 3.2f), b.center.z) + toPatient * b.extents.x * 0.6f;
+            }
+            else branch.position = new Vector3(-2.5f, 2.8f, 1f);
+            director.branchPoint = branch;
         }
 
         static SessionConfig GetOrCreateConfig()
