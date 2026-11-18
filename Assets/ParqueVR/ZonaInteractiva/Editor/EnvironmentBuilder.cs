@@ -36,7 +36,8 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
 
             // Zona cercana despejada (1,5 m): ahí van flores, canastos y estímulos (F4, F7).
             // Árbol cercano, a la izquierda y un poco atrás, con la copa sobre el paciente: ahí se posa el pájaro (F7).
-            Place(Trees + "Tree_1.prefab", nearby, new Vector3(-3.4f, 0f, 0.6f), 200f, 6f).name = "Tree_Near";
+            ParkScenery.Build(root, matte);
+            ParkScenery.Broadleaf("Tree_Near", nearby, new Vector3(-3.6f, 0f, 1.2f), 3.4f, 2.2f);
 
             // Flores decorativas en arco a los lados, fuera de la zona de trabajo.
             for (int i = 0; i < 12; i++)
@@ -67,14 +68,11 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             Place(Playground + "SM_Lamp_01.prefab", midground, new Vector3(9f, 0f, 5.5f), 0f, 0f);
             Place(Playground + "SM_Trash_01.prefab", midground, new Vector3(-7f, 0f, 8f), 30f, 0f);
 
-            // Árboles de fondo (18 a 38 m), en anillo, con más densidad a los lados.
-            for (int i = 0; i < 46; i++)
-            {
-                float a = (float)rng.NextDouble() * Mathf.PI * 2f;
-                float r = 18f + (float)rng.NextDouble() * 20f;
-                Place(Trees + $"Tree_{1 + rng.Next(34)}.prefab", background,
-                    new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r), rng.Next(360), 5f + (float)rng.NextDouble() * 4f);
-            }
+            // Fondo con la receta de la zona segura: un solo estilo de árbol, arbustos, barrio, cerros y nubes.
+            ParkScenery.Trees(background, 46);
+            ParkScenery.Bushes(Group(root, "Bushes"), 30);
+            ParkScenery.Neighborhood(Group(root, "Neighborhood"));
+            ParkScenery.Horizon(Group(root, "Horizon"));
         }
 
         static Transform Group(Transform parent, string name)

@@ -110,10 +110,20 @@ namespace ParqueVR.ZonaSegura.Tests
             var start = DwellTarget.Active.FirstOrDefault(t => t.button != null && t.button.name == "Button_StartPause");
             Assert.IsNotNull(start, "No se encontró el botón Comenzar de la zona segura.");
 
-            // Mismo cálculo que hace el puntero de la mano: un rayo hacia el centro del botón.
-            Vector3 origin = Camera.main.transform.position;
-            var ray = new Ray(origin, (start.transform.position - origin).normalized);
-            Assert.IsTrue(start.Raycast(ray, 6f, out _), "El rayo hacia el botón no lo alcanza.");
+            var canvas = start.GetComponentInParent<Canvas>();
+            if (SafeZoneUiAdapter.ControlsOnDesktop)
+            {
+                // En un PC el panel está en la pantalla del computador y se pulsa con el ratón.
+                Assert.AreEqual(RenderMode.ScreenSpaceOverlay, canvas.renderMode, "El panel de opciones va en la pantalla del PC.");
+            }
+            else
+            {
+                // En el Quest: mismo cálculo que hace el puntero de la mano, un rayo hacia el centro del botón.
+                Vector3 origin = Camera.main.transform.position;
+                var ray = new Ray(origin, (start.transform.position - origin).normalized);
+                Assert.IsTrue(start.Raycast(ray, 6f, out _), "El rayo hacia el botón no lo alcanza.");
+            }
+            Assert.IsFalse(canvas.transform.Find("Button_RestartCycle").gameObject.activeSelf, "«Reiniciar ciclo» queda oculto.");
 
             start.Activate();
             yield return null;

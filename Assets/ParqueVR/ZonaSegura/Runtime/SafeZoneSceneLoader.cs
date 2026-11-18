@@ -56,6 +56,8 @@ namespace ParqueVR.ZonaSegura
                 scene = SceneManager.GetSceneByName(sceneName);
             }
 
+            SafeZoneUiAdapter.Apply(scene);
+
             // La escena activa define el cielo, la luz ambiente y la niebla.
             SceneManager.SetActiveScene(scene);
 
