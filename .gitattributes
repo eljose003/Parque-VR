@@ -7,7 +7,10 @@
 # and distributed under MIT License.
 
 # Define macros (only works in top-level gitattributes files)
-[attr]lfs               filter=lfs diff=lfs merge=lfs -text
+# Sin Git LFS: el repo superó su cupo de LFS en GitHub. Los archivos marcados «lfs» más abajo
+# se guardan como binarios en Git normal. Para volver a LFS, restaurar esta línea a:
+# [attr]lfs               filter=lfs diff=lfs merge=lfs -text
+[attr]lfs               -text -diff -merge
 [attr]unity-json        eol=lf linguist-language=json
 [attr]unity-yaml        merge=unityyamlmerge eol=lf linguist-language=yaml
 
