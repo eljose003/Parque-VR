@@ -1,0 +1,21 @@
+{
+    "name": "ParqueVR.ZonaInteractiva.Editor",
+    "rootNamespace": "ParqueVR.ZonaInteractiva.EditorTools",
+    "references": [
+        "ParqueVR.ZonaInteractiva",
+        "ParqueVR.Core",
+        "ParqueVR.Core.Editor",
+        "Oculus.VR"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
