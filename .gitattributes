@@ -175,3 +175,7 @@ LightingData.asset     binary
 # TerrainData is stored as binary; LF normalization would corrupt it.
 # Unity names new terrain data "New Terrain.asset", "New Terrain 1.asset", ...
 New[[:space:]]Terrain*.asset binary
+
+# Atlas pequeños de la zona interactiva (menos de 100 KB): van en Git normal y no en LFS,
+# porque el repo superó su cupo de Git LFS en GitHub.
+Assets/ParqueVR/ZonaInteractiva/Art/Textures/*.png -filter -diff -merge -text

@@ -8,11 +8,10 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: ZI_Sky
-  m_Shader: {fileID: 106, guid: 0000000000000000f000000000000000, type: 0}
+  m_Shader: {fileID: 4800000, guid: c0f25158570e74aa48d83b210e125c23, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - _SUNDISK_HIGH_QUALITY
+  m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -26,13 +25,16 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _AtmosphereThickness: 0.55
-    - _Exposure: 1.25
-    - _SunDisk: 2
-    - _SunSize: 0.02
-    - _SunSizeConvergence: 5
+    - _AccentStrength: 0.14
+    - _SunGlowStrength: 0.35
     m_Colors:
-    - _GroundColor: {r: 0.66, g: 0.72, b: 0.62, a: 1}
-    - _SkyTint: {r: 0.62, g: 0.78, b: 0.88, a: 1}
+    - _AccentColor: {r: 0.72, g: 0.7, b: 0.9, a: 1}
+    - _AccentColor2: {r: 0.6, g: 0.86, b: 0.8399999, a: 1}
+    - _GroundColor: {r: 0.72, g: 0.78, b: 0.68, a: 1}
+    - _HorizonColor: {r: 0.93, g: 0.94, b: 0.88, a: 1}
+    - _SkyColor: {r: 0.74, g: 0.87, b: 0.94, a: 1}
+    - _SunDirection: {r: -0.45198435, g: 0.61566144, b: -0.64550066, a: 0}
+    - _SunGlowColor: {r: 1, g: 0.95, b: 0.8399999, a: 1}
+    - _ZenithColor: {r: 0.6, g: 0.79, b: 0.9, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
