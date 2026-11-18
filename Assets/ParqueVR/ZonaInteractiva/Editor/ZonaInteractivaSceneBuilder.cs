@@ -69,7 +69,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
             ground.transform.SetParent(environment.transform, false);
-            ground.transform.localScale = new Vector3(6f, 1f, 6f); // 60 x 60 m
+            ground.transform.localScale = new Vector3(10f, 1f, 10f); // 100 x 100 m, el borde se pierde en la niebla
             ground.GetComponent<MeshRenderer>().sharedMaterial = MatteMaterial("ZI_Grass", Grass);
             GameObjectUtility.SetStaticEditorFlags(ground, StaticEditorFlags.BatchingStatic);
 
@@ -82,6 +82,8 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.55f;
             RenderSettings.sun = sun;
+
+            EnvironmentBuilder.Build(environment.transform, MatteMaterial);
 
             var passthrough = new GameObject("Passthrough").AddComponent<PassthroughToggle>();
             passthrough.layer = rig.passthrough;
@@ -139,12 +141,13 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
 
         static void ConfigureLighting()
         {
-            var sky = new Material(Shader.Find("Skybox/Procedural")) { name = "ZI_Sky" };
-            sky.SetColor("_SkyTint", new Color(0.62f, 0.78f, 0.88f));
-            sky.SetColor("_GroundColor", new Color(0.66f, 0.72f, 0.62f));
-            sky.SetFloat("_AtmosphereThickness", 0.55f);
-            sky.SetFloat("_Exposure", 1.25f);
-            sky.SetFloat("_SunSize", 0.02f);
+            // Cielo degradé de la zona segura (copia del shader en Art/Shaders).
+            var sky = new Material(Shader.Find("ParqueVR/GradientSky")) { name = "ZI_Sky" };
+            sky.SetColor("_ZenithColor", new Color(0.60f, 0.79f, 0.90f));
+            sky.SetColor("_SkyColor", new Color(0.74f, 0.87f, 0.94f));
+            sky.SetColor("_HorizonColor", new Color(0.93f, 0.94f, 0.88f));
+            sky.SetColor("_GroundColor", new Color(0.72f, 0.78f, 0.68f));
+            sky.SetVector("_SunDirection", -(Quaternion.Euler(38f, 35f, 0f) * Vector3.forward));
             RenderSettings.skybox = SaveMaterial(sky);
 
             RenderSettings.ambientMode = AmbientMode.Trilight;

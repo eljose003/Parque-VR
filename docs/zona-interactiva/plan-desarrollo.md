@@ -213,6 +213,17 @@ Tareas:
 
 ### F1. Entorno con la línea visual
 
+**Avance (rama `feat/zona-interactiva-f1-entorno`):** hechas las tareas 1 a 6 y la 8; la 9 queda a medias.
+- **Paleta:** está en `Editor/ParkPalette.cs`. Es una clase y no un asset, porque solo la usan los constructores.
+- **Cielo:** el degradé de la zona segura, copiado como `ParqueVR/GradientSky`.
+- **Atlas:** los de *Trees, Flowers* y *Playground Low Poly* se copian y repintan con la paleta (`Art/Textures`). Los rojos pasan a lilas y los naranjos intensos a arenas.
+- **Distribución:** la arma `Editor/EnvironmentBuilder.cs` con semilla fija. Deja la zona cercana despejada, pone un árbol cercano a la izquierda, flores a los lados y 40 matas de pasto. Los juegos y las bancas quedan entre 8 y 20 m, y 46 árboles de fondo entre 18 y 38 m. Todo queda marcado estático.
+- **Revisión de colores:** es automática (`ColorRestrictionTests`) y revisa atlas y materiales propios.
+- **Pendiente:**
+  - El viento con el shader de Nicrom (tarea 7).
+  - Medir el rendimiento en el visor (tarea 9).
+  - Que el grupo elija los modelos de árbol: algunos quedaron con copas crema o ramas sin hojas, y el árbol cercano debe tener una copa con rama baja para el pájaro.
+
 **Tarjetas:** #7 (entorno). **Depende de:** F0.
 
 Tareas:
