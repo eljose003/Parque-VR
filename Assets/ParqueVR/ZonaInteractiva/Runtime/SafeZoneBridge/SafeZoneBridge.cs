@@ -15,9 +15,10 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
     /// Precarga: al abrir, con la pantalla en crema, carga la zona segura encima y la deja apagada.
     /// Entrada: pausa la sesión, baja el sonido, cubre de crema, guarda la pose del rig, oculta el
     /// parque y enciende la zona segura, que sienta al paciente en su banca con su propio fundido.
-    /// Vuelta: cuando la zona segura avisa que terminó la respiración (o el paciente pulsa Terminar),
-    /// cubre de crema, limpia lo que la zona segura agregó a la cámara, restaura la pose, la vuelve a
-    /// precargar apagada y retoma la sesión en el mismo punto.
+    /// Vuelta: si la respiración termina sola, cubre de crema, limpia lo que la zona segura agregó a la
+    /// cámara, restaura la pose, la vuelve a precargar apagada y retoma la sesión en el mismo punto.
+    /// Si el paciente pulsa Terminar (o el terapeuta usa T), la experiencia termina: tras el crema queda
+    /// la sala real por passthrough, sin pasar por el parque.
     /// </summary>
     public class SafeZoneBridge : MonoBehaviour
     {
@@ -46,7 +47,8 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
 
         Pose savedRig;
         global::SafeZone.Breathing.BreathingController breathing;
-        bool returnRequested, endRequested;
+        bool endRequested;
+        UnityEngine.UI.Button finishButton;
 
         IEnumerator Start()
         {
@@ -131,9 +133,13 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             breathing = FindInScene<global::SafeZone.Breathing.BreathingController>(SafeZone);
             if (breathing != null)
             {
-                breathing.onExerciseCompleted.AddListener(OnSafeZoneDone);
-                breathing.onExerciseStopped.AddListener(OnSafeZoneDone);
+                breathing.onExerciseCompleted.AddListener(OnBreathingCompleted);
+                breathing.onExerciseStopped.AddListener(OnFinishPressed); // tecla F de la zona segura
             }
+            // Terminar se escucha en el botón: la zona segura solo avisa «detenido» si la respiración
+            // ya había empezado, y el paciente debe poder salir igual.
+            finishButton = FindInScene<UnityEngine.UI.Button>(SafeZone, "Button_Finish");
+            if (finishButton != null) finishButton.onClick.AddListener(OnFinishPressed);
             foreach (var p in pointers) p.enabled = true;
 
             // La zona segura pone su propio crema al iniciar; recién entonces se apaga el nuestro.
@@ -145,7 +151,11 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             Busy = false;
         }
 
-        void OnSafeZoneDone() => RequestReturn();
+        // La respiración terminó sola: vuelve al parque y la sesión sigue.
+        void OnBreathingCompleted() => RequestReturn();
+
+        // Terminar: la experiencia termina y el paciente vuelve a la sala real.
+        void OnFinishPressed() => RequestReturn(endSession: true);
 
         IEnumerator Return()
         {
@@ -154,9 +164,10 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
 
             if (breathing != null)
             {
-                breathing.onExerciseCompleted.RemoveListener(OnSafeZoneDone);
-                breathing.onExerciseStopped.RemoveListener(OnSafeZoneDone);
+                breathing.onExerciseCompleted.RemoveListener(OnBreathingCompleted);
+                breathing.onExerciseStopped.RemoveListener(OnFinishPressed);
             }
+            if (finishButton != null) finishButton.onClick.RemoveListener(OnFinishPressed);
             foreach (var p in pointers) p.enabled = false;
             CleanCamera();
             rig.SetPositionAndRotation(savedRig.position, savedRig.rotation);
@@ -166,12 +177,17 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             while (unload != null && !unload.isDone) yield return null;
             SceneManager.SetActiveScene(gameObject.scene);
             foreach (var go in hideInSafeZone) if (go != null) go.SetActive(true);
-            if (reveal != null) reveal.enabled = true;
+            if (reveal != null)
+            {
+                reveal.enabled = true;
+                // Al terminar la experiencia, el parque se oculta de una vez bajo el crema: queda la sala.
+                if (endRequested) reveal.SetProgress(0f, 10f);
+            }
             yield return Preload();
 
             InSafeZone = false;
             var m = orchestrator.Machine;
-            if (endRequested) m.EndFromSafeZone();
+            if (endRequested) m.FinishFromSafeZone(); // directo a la sala real, sin pasar por el parque
             else m.ExitSafeZone(); // misma fase, escalera un nivel abajo y unos segundos de calma
 
             AudioListener.volume = 0f;
@@ -192,6 +208,9 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             var sphere = rigCamera.transform.Find("FadeSphere");
             if (sphere != null) Destroy(sphere.gameObject);
         }
+
+        static T FindInScene<T>(Scene scene, string name) where T : Component =>
+            scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<T>(true)).FirstOrDefault(c => c.name == name);
 
         static T FindInScene<T>(Scene scene) where T : Component =>
             scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<T>(true)).FirstOrDefault();

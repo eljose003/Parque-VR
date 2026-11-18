@@ -120,6 +120,19 @@ namespace ParqueVR.ZonaInteractiva.Session
             JumpTo(StepKind.Closing);
         }
 
+        /// <summary>
+        /// El paciente pulsa Terminar en la zona segura: termina la experiencia sin volver al parque.
+        /// La escena muestra la sala real (passthrough).
+        /// </summary>
+        public void FinishFromSafeZone()
+        {
+            if (!InSafeZone) return;
+            InSafeZone = false;
+            CalmRemaining = 0f;
+            SafeZoneChanged?.Invoke(false);
+            JumpTo(StepKind.Finished);
+        }
+
         // ------------------------------------------------------------ atajos de pruebas
 
         public void SkipStep()

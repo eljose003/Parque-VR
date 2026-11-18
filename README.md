@@ -38,9 +38,11 @@ La zona segura original está en `Assets/SafeZone/Scenes/ZonaSegura_Parque.unity
 | N | Siguiente paso de la sesión | A |
 | Espacio | Pausar o continuar | X |
 | Z | Entrar o volver de la zona segura | Y |
-| T | Terminar la sesión desde la zona segura | — |
+| T | Terminar la experiencia desde la zona segura y volver a la sala real | — |
 | + / − | Subir o bajar el nivel de estímulos | — |
 | H | Mostrar u ocultar el panel | — |
+
+**Cómo termina la experiencia:** al final de la zona interactiva, el cierre encoge el parque hacia el paciente y vuelve la sala real (passthrough). En la zona segura, si la respiración termina sola se vuelve al parque y la sesión sigue; si el paciente pulsa **Terminar** (o se usa la tecla F de la zona segura o la T del panel), la experiencia termina y se vuelve directo a la sala real.
 
 ## Herramientas (menú *Tools → Parque VR*)
 

@@ -144,6 +144,16 @@ namespace ParqueVR.ZonaInteractiva.Tests
         }
 
         [Test]
+        public void FinishingInSafeZoneEndsTheSession()
+        {
+            Run(45f + 20f);
+            m.EnterSafeZone();
+            m.FinishFromSafeZone();
+            Assert.IsTrue(m.Finished, "Terminar en la zona segura termina la experiencia sin cierre por el parque.");
+            Assert.IsFalse(m.InSafeZone);
+        }
+
+        [Test]
         public void LevelZeroIsTheFloor()
         {
             m.ForceLevel(0);
