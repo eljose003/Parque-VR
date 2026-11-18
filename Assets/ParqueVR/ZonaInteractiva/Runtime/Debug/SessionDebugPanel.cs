@@ -1,0 +1,121 @@
+using ParqueVR.ZonaInteractiva.Session;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ParqueVR.ZonaInteractiva.DebugTools
+{
+    /// <summary>
+    /// Panel de pruebas (F3): muestra el estado de la sesión frente al paciente y permite recorrerla.
+    ///
+    ///   Editor:  N siguiente paso · Espacio pausar · Z entrar/salir de la zona segura
+    ///            + / - nivel de la escalera · H mostrar u ocultar
+    ///   Quest:   A siguiente paso · X pausar · Y entrar/salir de la zona segura
+    ///
+    /// El menú en la palma queda pendiente. No usa vibración.
+    /// </summary>
+    public class SessionDebugPanel : MonoBehaviour
+    {
+        public SessionOrchestrator orchestrator;
+        public Vector3 panelPosition = new Vector3(0f, 1.55f, 1.6f);
+        public bool visible = true;
+
+        Text label;
+        GameObject panel;
+
+        void Start()
+        {
+            if (orchestrator == null) orchestrator = FindAnyObjectByType<SessionOrchestrator>();
+            BuildPanel();
+        }
+
+        void Update()
+        {
+            if (orchestrator == null || orchestrator.Machine == null) return;
+            HandleInput(orchestrator.Machine);
+            panel.SetActive(visible);
+            if (visible) label.text = Describe(orchestrator.Snapshot);
+        }
+
+        void HandleInput(SessionStateMachine m)
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            bool next = OVRInput.GetDown(OVRInput.Button.One, OVRInput.Controller.RTouch);
+            bool pause = OVRInput.GetDown(OVRInput.Button.One, OVRInput.Controller.LTouch);
+            bool safe = OVRInput.GetDown(OVRInput.Button.Two, OVRInput.Controller.LTouch);
+            int levelDelta = 0;
+
+            if (kb != null)
+            {
+                next |= kb.nKey.wasPressedThisFrame;
+                pause |= kb.spaceKey.wasPressedThisFrame;
+                safe |= kb.zKey.wasPressedThisFrame;
+                if (kb.equalsKey.wasPressedThisFrame || kb.numpadPlusKey.wasPressedThisFrame) levelDelta = 1;
+                if (kb.minusKey.wasPressedThisFrame || kb.numpadMinusKey.wasPressedThisFrame) levelDelta = -1;
+                if (kb.hKey.wasPressedThisFrame) visible = !visible;
+            }
+
+            if (!m.Started) { if (next) m.Start(); return; }
+            if (next) m.SkipStep();
+            if (pause) m.SetPaused(!m.Paused);
+            if (safe) { if (m.InSafeZone) m.ExitSafeZone(); else m.EnterSafeZone(); }
+            if (levelDelta != 0) m.ForceLevel(m.Level + levelDelta);
+        }
+
+        public static string Describe(SessionSnapshot s)
+        {
+            string state = s.inSafeZone ? "EN ZONA SEGURA" : s.paused ? "EN PAUSA"
+                : s.calmRemaining > 0f ? $"Calma tras zona segura ({s.calmRemaining:0} s)" : "Corriendo";
+            string remaining = s.stepRemaining > 0f ? $"{(int)s.stepRemaining / 60}:{(int)s.stepRemaining % 60:00}" : "manual";
+            return $"{s.mode} · {state}\n" +
+                   $"{Name(s.step)}\n" +
+                   $"Queda {remaining} · Sesión {(int)s.sessionElapsed / 60}:{(int)s.sessionElapsed % 60:00}\n" +
+                   $"Nivel de estímulos {s.level}{(s.stimuliActive ? " (activos)" : "")}";
+        }
+
+        static string Name(SessionStep step)
+        {
+            switch (step.kind)
+            {
+                case StepKind.Preparation: return "Preparación";
+                case StepKind.Entry: return "Entrada";
+                case StepKind.ActivePhase: return $"Etapa {step.stage} · fase activa";
+                case StepKind.CalmPhase: return $"Etapa {step.stage} · fase tranquila";
+                case StepKind.Closing: return "Cierre";
+                default: return "Sesión terminada";
+            }
+        }
+
+        void BuildPanel()
+        {
+            panel = new GameObject("SessionDebugCanvas");
+            panel.transform.SetParent(transform, false);
+            panel.transform.position = panelPosition;
+            panel.transform.localScale = Vector3.one * 0.001f;
+
+            var canvas = panel.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.worldCamera = Camera.main;
+            ((RectTransform)panel.transform).sizeDelta = new Vector2(700f, 220f);
+
+            var background = new GameObject("Background").AddComponent<Image>();
+            background.transform.SetParent(panel.transform, false);
+            background.color = new Color(0.96f, 0.94f, 0.88f, 0.85f);
+            Stretch(background.rectTransform);
+
+            label = new GameObject("Label").AddComponent<Text>();
+            label.transform.SetParent(panel.transform, false);
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = 34;
+            label.color = new Color(0.25f, 0.3f, 0.28f);
+            label.alignment = TextAnchor.MiddleCenter;
+            Stretch(label.rectTransform);
+        }
+
+        static void Stretch(RectTransform rt)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
+    }
+}

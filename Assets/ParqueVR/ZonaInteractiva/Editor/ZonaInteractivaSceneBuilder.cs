@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using ParqueVR.Core;
 using ParqueVR.Core.EditorTools;
+using ParqueVR.ZonaInteractiva.DebugTools;
+using ParqueVR.ZonaInteractiva.Session;
 using ParqueVR.ZonaInteractiva.Transition;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -23,6 +25,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
     {
         public const string ScenePath = "Assets/ParqueVR/Scenes/ZonaInteractiva_Modo1.unity";
         const string MaterialsFolder = "Assets/ParqueVR/ZonaInteractiva/Art/Materials";
+        const string ConfigPath = "Assets/ParqueVR/ZonaInteractiva/Config/SessionConfig.asset";
 
         // Paleta y luz copiadas de la zona segura (plan, sección 1). No se referencian sus archivos.
         static readonly Color Grass = Hex(0x99BA85);
@@ -30,7 +33,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
         static readonly Color Fog = Hex(0xDBE8E6);
         static readonly Color AmbientSky = Hex(0xC7DEED), AmbientEquator = Hex(0xB3DBD1), AmbientGround = Hex(0x8C997F);
 
-        [MenuItem("Tools/Parque VR/Construir escena Zona Interactiva (F0)")]
+        [MenuItem("Tools/Parque VR/Construir escena Zona Interactiva")]
         public static void Build()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -43,7 +46,9 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             new GameObject("PatientAnchor");
 
             var rig = MetaRigBuilder.CreateSeatedRig(withPassthrough: true);
-            new GameObject("Session");
+            var session = new GameObject("Session");
+            var orchestrator = session.AddComponent<SessionOrchestrator>();
+            orchestrator.config = GetOrCreateConfig();
             new GameObject("ArmRig");
             new GameObject("Interactive");
             new GameObject("Stimuli");
@@ -71,7 +76,9 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             passthrough.rigCamera = rig.centerEye;
             passthrough.environment = environment;
 
-            new GameObject("Debug").AddComponent<NoHeadsetPreview>();
+            var debug = new GameObject("Debug");
+            debug.AddComponent<NoHeadsetPreview>();
+            debug.AddComponent<SessionDebugPanel>().orchestrator = orchestrator;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings();
@@ -83,6 +90,16 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
         {
             try { Build(); }
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
+        static SessionConfig GetOrCreateConfig()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<SessionConfig>(ConfigPath);
+            if (config != null) return config;
+            Directory.CreateDirectory(Path.GetDirectoryName(ConfigPath));
+            config = ScriptableObject.CreateInstance<SessionConfig>();
+            AssetDatabase.CreateAsset(config, ConfigPath);
+            return config;
         }
 
         static void ConfigureLighting()
