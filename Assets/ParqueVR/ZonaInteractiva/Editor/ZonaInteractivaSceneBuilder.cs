@@ -115,6 +115,10 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             panel.orchestrator = orchestrator;
             panel.calibrator = calibrator;
 
+            var instructions = debug.AddComponent<PatientInstructions>();
+            instructions.orchestrator = orchestrator;
+            instructions.calibrator = calibrator;
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             BuildScenes.Sync();
             AssetDatabase.SaveAssets();

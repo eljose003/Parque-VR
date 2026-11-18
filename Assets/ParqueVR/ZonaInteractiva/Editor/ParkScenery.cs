@@ -117,8 +117,11 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
 
         // ------------------------------------------------------------------ barrio, cerros y nubes
 
-        /// <summary>Casas bajas del barrio entre los árboles, de 42 a 54 m, mirando al parque.</summary>
-        public static void Neighborhood(Transform parent, int count = 16)
+        /// <summary>
+        /// Unas pocas casas bajas del barrio, lejos (58 a 66 m) y nunca al frente del paciente: se
+        /// asoman entre los árboles sin quitarle protagonismo al parque. Sin edificios altos.
+        /// </summary>
+        public static void Neighborhood(Transform parent, int count = 5, float avoidFrontDegrees = 60f)
         {
             Material[] walls = { matte("ZI_Wall_Cream", ParkPalette.Cream), matte("ZI_Wall_Sand", ParkPalette.PlazaSand),
                                  matte("ZI_Wall_Sky", ParkPalette.WallSky), matte("ZI_Wall_Mint", ParkPalette.Hex(0xD1E6D6)),
@@ -129,11 +132,13 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
 
             for (int i = 0; i < count; i++)
             {
-                float a = (i + R(-0.25f, 0.25f)) * Mathf.PI * 2f / count;
-                float r = R(42f, 54f);
+                // Reparte las casas en el arco que queda fuera del frente (de ±avoidFrontDegrees hacia atrás).
+                float span = 360f - 2f * avoidFrontDegrees;
+                float a = (avoidFrontDegrees + (i + 0.5f + R(-0.2f, 0.2f)) * span / count) * Mathf.Deg2Rad;
+                float r = R(58f, 66f);
                 var pos = new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r);
                 var h = Node("House_" + i, parent, pos, Mathf.Atan2(-pos.x, -pos.z) * Mathf.Rad2Deg);
-                bool block = rng.NextDouble() < 0.2;
+                const bool block = false; // solo casas bajas: es un parque, no una ciudad
                 float w = R(6f, 9f), d = R(6f, 8f), ht = block ? R(8f, 10f) : R(3.6f, 5.2f);
                 Box("Walls", h, Pick(walls), new Vector3(0f, ht * 0.5f, 0f), new Vector3(w, ht, d));
                 if (block) Box("FlatRoof", h, Pick(roofs), new Vector3(0f, ht + 0.15f, 0f), new Vector3(w + 0.3f, 0.3f, d + 0.3f));

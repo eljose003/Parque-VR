@@ -25,9 +25,13 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
 
         Text label;
         GameObject panel;
+        bool showPanel;
 
         void Start()
         {
+            // La información completa es para el terapeuta: solo en la pantalla del PC. En el Quest sin PC
+            // el paciente ve las instrucciones simples (PatientInstructions); los atajos siguen funcionando.
+            showPanel = OnDesktop;
             if (orchestrator == null) orchestrator = FindAnyObjectByType<SessionOrchestrator>();
             if (calibrator == null) calibrator = FindAnyObjectByType<ArmCalibrator>();
             BuildPanel();
@@ -38,7 +42,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             if (orchestrator == null || orchestrator.Machine == null) return;
             HandleInput(orchestrator.Machine);
             // Dentro de la zona segura se oculta, para no tapar sus propias indicaciones.
-            panel.SetActive(visible && !orchestrator.Machine.InSafeZone);
+            panel.SetActive(showPanel && visible && !orchestrator.Machine.InSafeZone);
             if (visible) label.text = Describe(orchestrator.Snapshot) + DescribeArm();
         }
 
