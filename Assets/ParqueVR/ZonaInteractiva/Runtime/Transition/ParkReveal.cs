@@ -50,7 +50,8 @@ namespace ParqueVR.ZonaInteractiva.Transition
         {
             foreach (Transform child in root)
             {
-                if (child.name.StartsWith("Flower_") || child.GetComponentInChildren<Renderer>(true) == null) continue;
+                // Las flores que se recolectan (F4) las maneja la recolección; las decorativas sí se revelan.
+                if (child.GetComponent<Flowers.Flower>() != null || child.GetComponentInChildren<Renderer>(true) == null) continue;
                 Vector3 d = child.position - origin;
                 items.Add(new Item { t = child, scale = child.localScale, distance = new Vector2(d.x, d.z).magnitude });
             }

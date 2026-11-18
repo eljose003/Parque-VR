@@ -30,7 +30,7 @@ namespace ParqueVR.ZonaSegura
 
         static void HideRestart(RectTransform panel)
         {
-            var restart = panel.Find("Button_RestartCycle");
+            var restart = panel.Find("Button_RestartCycle") ?? panel.Find("DesktopFrame/Button_RestartCycle");
             var start = panel.Find("Button_StartPause") as RectTransform;
             var finish = panel.Find("Button_Finish") as RectTransform;
             if (restart == null || !restart.gameObject.activeSelf) return;
@@ -48,16 +48,24 @@ namespace ParqueVR.ZonaSegura
         static void MoveToDesktop(Canvas canvas)
         {
             if (canvas == null || canvas.renderMode == RenderMode.ScreenSpaceOverlay) return;
-            var rt = (RectTransform)canvas.transform;
-            Vector2 size = rt.sizeDelta;
+            var root = (RectTransform)canvas.transform;
+            Vector2 size = root.sizeDelta;
+
+            // Un lienzo de pantalla siempre ocupa toda la pantalla: el contenido pasa a un marco propio
+            // del tamaño original, abajo al centro y a la mitad de tamaño.
+            var frame = new GameObject("DesktopFrame", typeof(RectTransform)).GetComponent<RectTransform>();
+            frame.SetParent(root, false);
+            frame.sizeDelta = size;
+            var children = new System.Collections.Generic.List<Transform>();
+            foreach (Transform child in root) if (child != frame) children.Add(child);
+            foreach (var child in children) child.SetParent(frame, false);
+
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 50;
-            // Panel abajo al centro de la pantalla del PC, a la mitad de su tamaño en el mundo.
-            rt.localScale = Vector3.one * 0.5f;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
-            rt.pivot = new Vector2(0.5f, 0f);
-            rt.sizeDelta = size;
-            rt.anchoredPosition = new Vector2(0f, 20f);
+            frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(0.5f, 0f);
+            frame.localScale = Vector3.one * 0.5f;
+            frame.localRotation = Quaternion.identity;
+            frame.anchoredPosition = new Vector2(0f, 20f);
         }
     }
 }

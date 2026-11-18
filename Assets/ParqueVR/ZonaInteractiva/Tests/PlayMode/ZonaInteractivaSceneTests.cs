@@ -127,6 +127,8 @@ namespace ParqueVR.ZonaInteractiva.Tests
             Assert.IsFalse(reveal.passthrough.hidden);
             Assert.AreEqual(0f, reveal.rigCamera.backgroundColor.a, "Fondo transparente para ver la sala.");
             Assert.AreEqual(0f, reveal.ItemVisibility(planter), 1e-3f);
+            foreach (Transform decor in GameObject.Find("Nearby").transform)
+                Assert.AreEqual(0f, reveal.ItemVisibility(decor), 1e-3f, $"{decor.name} no debe verse en la sala real.");
 
             reveal.SetProgress(0.3f, 2f); // a un tercio de la entrada: lo cercano ya está, lo lejano no
             Assert.AreEqual(1f, reveal.ItemVisibility(planter), 1e-3f);
