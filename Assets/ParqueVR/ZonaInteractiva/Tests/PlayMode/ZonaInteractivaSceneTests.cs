@@ -29,6 +29,33 @@ namespace ParqueVR.ZonaInteractiva.Tests
         }
 
         [Test]
+        public void SessionStartsAndDebugPanelShowsIt()
+        {
+            var orchestrator = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Session.SessionOrchestrator>();
+            Assert.IsNotNull(orchestrator, "Falta el orquestador en Session.");
+            Assert.IsNotNull(orchestrator.config, "Falta el asset de configuración.");
+            Assert.AreEqual(ParqueVR.ZonaInteractiva.Session.StepKind.Entry, orchestrator.Machine.Step.kind,
+                "Sin calibración (F2), la sesión arranca en la entrada.");
+
+            var label = Object.FindObjectsByType<UnityEngine.UI.Text>().FirstOrDefault(t => t.name == "Label");
+            Assert.IsNotNull(label, "Falta el panel de pruebas.");
+            StringAssert.Contains("Entrada", label.text);
+
+            string dir = System.Environment.GetEnvironmentVariable("PVR_CAPTURE_DIR");
+            if (string.IsNullOrEmpty(dir)) return;
+            var cam = Camera.main;
+            var rt = new RenderTexture(960, 540, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(960, 540, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
+            cam.targetTexture = null;
+            RenderTexture.active = null;
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "ZonaInteractiva_Modo1.png"), tex.EncodeToPNG());
+        }
+
+        [Test]
         public void NoLocomotionComponents()
         {
             var names = Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include)

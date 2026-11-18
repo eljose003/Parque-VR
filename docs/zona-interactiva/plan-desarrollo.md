@@ -281,6 +281,8 @@ Tareas:
 
 ### F3. Orquestador de la sesión y escalera de estímulos
 
+**Avance (rama `feat/zona-interactiva-f3-orquestador`):** hechas las tareas 1 a 8 y la 9 salvo el menú en la palma. El código está en `Assets/ParqueVR/ZonaInteractiva/Runtime/Session/`, la configuración en `Config/SessionConfig.asset` y el panel en `Runtime/Debug/`. El panel se maneja con N, Espacio, Z y +/- en el editor, y con A, X e Y en los controles. Pasan 9 pruebas EditMode y 4 PlayMode. Mientras no exista la calibración (F2), la preparación se salta al empezar. Falta el menú en la palma y la prueba en el Quest.
+
 **Tarjetas:** #13. **Depende de:** F0. Se puede hacer sin visor.
 
 La tarjeta #13 depende de #9, #10 y #11. Aun así, se propone hacerla antes: se construye contra interfaces, se prueba con tests automáticos y las otras partes se conectan después. Así el resto de las fases tiene una columna vertebral desde el principio.
@@ -313,9 +315,9 @@ Tareas:
 
 **Listo cuando:**
 
-- [ ] Todas las pruebas automáticas pasan.
-- [ ] Pausar y reanudar no pierde el estado.
-- [ ] El estado se puede leer desde fuera del orquestador.
+- [x] Todas las pruebas automáticas pasan.
+- [x] Pausar y reanudar no pierde el estado.
+- [x] El estado se puede leer desde fuera del orquestador.
 
 ### F4. Recolección de flores
 
