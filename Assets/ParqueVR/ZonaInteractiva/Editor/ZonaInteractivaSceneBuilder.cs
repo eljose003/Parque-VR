@@ -71,12 +71,12 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             new GameObject("Stimuli");
 
             var environment = new GameObject("Environment");
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Ground";
+            // Suelo circular de radio 1, escalado por la apertura del parque (F6) hasta 45 m.
+            var ground = new GameObject("Ground");
             ground.transform.SetParent(environment.transform, false);
-            ground.transform.localScale = new Vector3(10f, 1f, 10f); // 100 x 100 m, el borde se pierde en la niebla
-            ground.GetComponent<MeshRenderer>().sharedMaterial = MatteMaterial("ZI_Grass", Grass);
-            GameObjectUtility.SetStaticEditorFlags(ground, StaticEditorFlags.BatchingStatic);
+            ground.AddComponent<MeshFilter>().sharedMesh = Disc(1f, 48);
+            ground.AddComponent<MeshRenderer>().sharedMaterial = MatteMaterial("ZI_Grass", Grass);
+            ground.transform.localScale = new Vector3(45f, 1f, 45f);
 
             var sun = new GameObject("Sun_WarmAfternoon").AddComponent<Light>();
             sun.transform.SetParent(environment.transform, false);
@@ -90,10 +90,16 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
 
             EnvironmentBuilder.Build(environment.transform, MatteMaterial);
 
-            var passthrough = new GameObject("Passthrough").AddComponent<PassthroughToggle>();
-            passthrough.layer = rig.passthrough;
-            passthrough.rigCamera = rig.centerEye;
-            passthrough.environment = environment;
+            var reveal = new GameObject("Passthrough").AddComponent<ParkReveal>();
+            reveal.orchestrator = orchestrator;
+            reveal.passthrough = rig.passthrough;
+            reveal.rigCamera = rig.centerEye;
+            reveal.patientAnchor = GameObject.Find("PatientAnchor").transform;
+            foreach (var group in new[] { "Nearby", "Playground", "Trees" })
+                reveal.revealRoots.Add(environment.transform.Find(group));
+            reveal.revealRoots.Add(GameObject.Find("Interactive").transform);
+            reveal.ground = ground.transform;
+            reveal.skyDome = SkyDome(environment.transform);
 
             var debug = new GameObject("Debug");
             debug.AddComponent<NoHeadsetPreview>();
@@ -197,6 +203,75 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             g.controller = controller;
             g.stages = stages;
             g.side = side;
+        }
+
+        /// <summary>Disco plano de radio <paramref name="radius"/> en el plano XZ, mirando hacia arriba.</summary>
+        static Mesh Disc(float radius, int sides)
+        {
+            var v = new List<Vector3> { Vector3.zero };
+            var tris = new List<int>();
+            for (int i = 0; i < sides; i++)
+            {
+                float a = i * Mathf.PI * 2f / sides;
+                v.Add(new Vector3(Mathf.Sin(a) * radius, 0f, Mathf.Cos(a) * radius));
+                tris.AddRange(new[] { 0, 1 + i, 1 + (i + 1) % sides });
+            }
+            var m = new Mesh { name = "GroundDisc" };
+            m.SetVertices(v);
+            m.SetTriangles(tris, 0);
+            m.RecalculateNormals();
+            m.RecalculateBounds();
+            return m;
+        }
+
+        /// <summary>
+        /// Cúpula de cielo con el degradé de la zona segura en colores de vértice. Se funde sobre la
+        /// sala al final de la entrada (F6); con el parque completo se usa el skybox.
+        /// </summary>
+        static Renderer SkyDome(Transform parent)
+        {
+            Color zenith = new Color(0.60f, 0.79f, 0.90f), sky = new Color(0.74f, 0.87f, 0.94f);
+            Color horizon = new Color(0.93f, 0.94f, 0.88f), below = new Color(0.72f, 0.78f, 0.68f);
+            const int rings = 12, sides = 32;
+            const float radius = 200f;
+            var v = new List<Vector3>();
+            var c = new List<Color>();
+            var tris = new List<int>();
+            for (int r = 0; r <= rings; r++)
+            {
+                float lat = Mathf.Lerp(-20f, 90f, r / (float)rings); // de bajo el horizonte al cenit
+                float h = lat / 90f;
+                Color col = h < 0f ? Color.Lerp(horizon, below, -h * 4f)
+                    : h < 0.35f ? Color.Lerp(horizon, sky, h / 0.35f) : Color.Lerp(sky, zenith, (h - 0.35f) / 0.65f);
+                for (int s = 0; s <= sides; s++)
+                {
+                    float lon = s * 360f / sides;
+                    v.Add(Quaternion.Euler(-lat, lon, 0f) * Vector3.forward * radius);
+                    c.Add(col);
+                }
+            }
+            for (int r = 0; r < rings; r++)
+                for (int s = 0; s < sides; s++)
+                {
+                    int a = r * (sides + 1) + s, b = a + sides + 1;
+                    tris.AddRange(new[] { a, a + 1, b, a + 1, b + 1, b }); // caras hacia adentro
+                }
+            var mesh = new Mesh { name = "SkyDome" };
+            mesh.SetVertices(v);
+            mesh.SetColors(c);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+
+            var go = new GameObject("SkyDome");
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var rend = go.AddComponent<MeshRenderer>();
+            rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            rend.receiveShadows = false;
+            var mat = new Material(Shader.Find("Sprites/Default")) { name = "ZI_SkyDome" };
+            rend.sharedMaterial = SaveMaterial(mat);
+            go.SetActive(false);
+            return rend;
         }
 
         static SessionConfig GetOrCreateConfig()
