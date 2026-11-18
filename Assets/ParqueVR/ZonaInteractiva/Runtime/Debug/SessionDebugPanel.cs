@@ -37,7 +37,8 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
         {
             if (orchestrator == null || orchestrator.Machine == null) return;
             HandleInput(orchestrator.Machine);
-            panel.SetActive(visible);
+            // Dentro de la zona segura se oculta, para no tapar sus propias indicaciones.
+            panel.SetActive(visible && !orchestrator.Machine.InSafeZone);
             if (visible) label.text = Describe(orchestrator.Snapshot) + DescribeArm();
         }
 
@@ -116,6 +117,9 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             }
         }
 
+        /// <summary>En un computador el panel va en la pantalla del PC; en el Quest sin PC, frente al paciente.</summary>
+        public static bool OnDesktop => !Application.isMobilePlatform;
+
         void BuildPanel()
         {
             panel = new GameObject("SessionDebugCanvas");
@@ -124,9 +128,22 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             panel.transform.localScale = Vector3.one * 0.001f;
 
             var canvas = panel.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            canvas.worldCamera = Camera.main;
             ((RectTransform)panel.transform).sizeDelta = new Vector2(760f, 260f);
+            if (OnDesktop)
+            {
+                // En un PC (con Link) va en la pantalla del computador: el visor no lo dibuja.
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = 40;
+                var rt = (RectTransform)panel.transform;
+                rt.localScale = Vector3.one * 0.6f;
+                rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+                rt.anchoredPosition = new Vector2(20f, -20f);
+            }
+            else
+            {
+                canvas.renderMode = RenderMode.WorldSpace;
+                canvas.worldCamera = Camera.main;
+            }
 
             var background = new GameObject("Background").AddComponent<Image>();
             background.transform.SetParent(panel.transform, false);

@@ -79,7 +79,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             ground.transform.SetParent(environment.transform, false);
             ground.AddComponent<MeshFilter>().sharedMesh = Disc(1f, 48);
             ground.AddComponent<MeshRenderer>().sharedMaterial = MatteMaterial("ZI_Grass", Grass);
-            ground.transform.localScale = new Vector3(45f, 1f, 45f);
+            ground.transform.localScale = new Vector3(120f, 1f, 120f);
 
             var sun = new GameObject("Sun_WarmAfternoon").AddComponent<Light>();
             sun.transform.SetParent(environment.transform, false);
@@ -100,10 +100,11 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             reveal.passthrough = rig.passthrough;
             reveal.rigCamera = rig.centerEye;
             reveal.patientAnchor = GameObject.Find("PatientAnchor").transform;
-            foreach (var group in new[] { "Nearby", "Playground", "Trees" })
+            foreach (var group in new[] { "Nearby", "Playground", "Trees", "Bushes", "Neighborhood", "Horizon" })
                 reveal.revealRoots.Add(environment.transform.Find(group));
             reveal.revealRoots.Add(GameObject.Find("Interactive").transform);
             reveal.ground = ground.transform;
+            reveal.maxRadius = 115f; // hasta los cerros del horizonte
             reveal.skyDome = SkyDome(environment.transform);
 
             BuildSafeZoneBridge(orchestrator, rig, reveal, environment, stimuliRoot);

@@ -45,6 +45,7 @@ namespace ParqueVR.ZonaInteractiva.Tests
             string dir = System.Environment.GetEnvironmentVariable("PVR_CAPTURE_DIR");
             if (string.IsNullOrEmpty(dir)) return;
             Object.FindAnyObjectByType<ParkReveal>().SetProgress(1f, 5f); // captura del parque completo
+            Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.SafeZoneBridge.CreamFader>()?.SetAlpha(0f); // sin el fundido de arranque
             var cam = Camera.main;
             var rt = new RenderTexture(960, 540, 24);
             cam.targetTexture = rt;
@@ -119,7 +120,7 @@ namespace ParqueVR.ZonaInteractiva.Tests
             Assert.IsNotNull(reveal, "Falta la apertura del parque.");
             Assert.IsNotNull(reveal.passthrough, "Falta la capa de passthrough.");
             var planter = GameObject.Find("Interactive").transform.Find("Planter"); // oculto: Find no lo ve directo
-            var farTree = GameObject.Find("Trees").transform.GetChild(0);
+            var farTree = GameObject.Find("Neighborhood").transform.GetChild(0); // casas a 42 m o más
 
             reveal.Apply(2f); // preparación: la sala real
             Assert.IsTrue(reveal.ShowingRoom);
@@ -129,7 +130,7 @@ namespace ParqueVR.ZonaInteractiva.Tests
 
             reveal.SetProgress(0.3f, 2f); // a un tercio de la entrada: lo cercano ya está, lo lejano no
             Assert.AreEqual(1f, reveal.ItemVisibility(planter), 1e-3f);
-            Assert.AreEqual(0f, reveal.ItemVisibility(farTree), 1e-3f, "Los árboles de fondo (18 m o más) aparecen después.");
+            Assert.AreEqual(0f, reveal.ItemVisibility(farTree), 1e-3f, "Lo lejano (el barrio) aparece después.");
 
             reveal.SetProgress(1f, 2f); // parque completo
             Assert.IsFalse(reveal.ShowingRoom);

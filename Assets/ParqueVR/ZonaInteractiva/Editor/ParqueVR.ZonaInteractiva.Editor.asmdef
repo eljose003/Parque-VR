@@ -6,7 +6,8 @@
         "ParqueVR.Core",
         "ParqueVR.Core.Editor",
         "Oculus.VR",
-        "ParqueVR.ZonaSegura"
+        "ParqueVR.ZonaSegura",
+        "SafeZone.Runtime"
     ],
     "includePlatforms": [
         "Editor"

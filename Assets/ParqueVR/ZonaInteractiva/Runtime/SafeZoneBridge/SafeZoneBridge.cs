@@ -124,6 +124,7 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             if (reveal != null) reveal.enabled = false;
             foreach (var go in hideInSafeZone) if (go != null) go.SetActive(false);
             foreach (var root in SafeZone.GetRootGameObjects()) root.SetActive(true);
+            SafeZoneUiAdapter.Apply(SafeZone);
             SceneManager.SetActiveScene(SafeZone);
             rigCamera.clearFlags = CameraClearFlags.Skybox;
 
