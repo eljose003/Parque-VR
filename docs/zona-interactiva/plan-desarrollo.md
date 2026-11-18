@@ -422,6 +422,16 @@ Tareas:
 
 ### F6. Passthrough y apertura del parque
 
+**Avance (rama `feat/zona-interactiva-f6-passthrough`):** hechas las tareas 1 a 3. La 4, comodidad y rendimiento, falta medirla en el visor.
+- **Sala real primero:** la sesión parte en passthrough, durante la preparación.
+- **Apertura en la entrada (45 s):** el pasto crece en círculo desde el paciente, de 0,6 a 45 m, y cada objeto (árbol, banca, jardinera, canasto) aparece con una animación de escala cuando el círculo lo alcanza.
+- **Cielo:** en el último tercio aparece una cúpula con el degradé de la zona segura. Con el parque completo se cambia al skybox y se apaga el passthrough.
+- **Cierre:** ocurre lo mismo al revés.
+- **Cambio respecto del plan:** se reemplazó el shader de disolución por esta aparición por objetos, que es más simple y barata en el Quest. Para animar la escala, los objetos del parque dejaron de ser estáticos; hay que medir el costo en draw calls.
+- **Reloj:** el progreso sale del reloj de la sesión, así que se pausa con ella y en la zona segura.
+- **Pruebas:** pasan 3 pruebas EditMode y 1 PlayMode nuevas.
+- **Falta en el Quest:** fluidez, mareo y rendimiento durante la apertura. Probar también el plan B: bajar la opacidad del passthrough.
+
 **Tarjetas:** #7 (transición). **Depende de:** F1. **Necesita:** decisión 1 del diseño (preparación dentro o fuera de los 9 min).
 
 Tareas:

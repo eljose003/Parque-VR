@@ -107,9 +107,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
                 for (int i = 0; i < mats.Length; i++) mats[i] = Replace(mats[i]);
                 r.sharedMaterials = mats;
             }
-            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
-            foreach (Transform child in go.GetComponentsInChildren<Transform>(true))
-                GameObjectUtility.SetStaticEditorFlags(child.gameObject, StaticEditorFlags.BatchingStatic);
+            // No estático: la apertura del parque (F6) anima su escala. Los materiales usan instancing.
             return go;
         }
 

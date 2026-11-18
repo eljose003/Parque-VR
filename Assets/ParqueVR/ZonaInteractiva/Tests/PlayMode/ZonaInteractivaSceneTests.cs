@@ -43,6 +43,7 @@ namespace ParqueVR.ZonaInteractiva.Tests
 
             string dir = System.Environment.GetEnvironmentVariable("PVR_CAPTURE_DIR");
             if (string.IsNullOrEmpty(dir)) return;
+            Object.FindAnyObjectByType<ParkReveal>().SetProgress(1f, 5f); // captura del parque completo
             var cam = Camera.main;
             var rt = new RenderTexture(960, 540, 24);
             cam.targetTexture = rt;
@@ -110,21 +111,34 @@ namespace ParqueVR.ZonaInteractiva.Tests
         }
 
         [Test]
-        public void PassthroughToggleShowsRoomAndHidesPark()
+        public void SessionStartsInTheRoomAndTheParkOpensFromThePatient()
         {
-            var toggle = Object.FindAnyObjectByType<PassthroughToggle>();
-            Assert.IsNotNull(toggle);
-            Assert.IsNotNull(toggle.layer, "Falta la capa de passthrough.");
+            var reveal = Object.FindAnyObjectByType<ParkReveal>();
+            var m = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Session.SessionOrchestrator>().Machine;
+            Assert.IsNotNull(reveal, "Falta la apertura del parque.");
+            Assert.IsNotNull(reveal.passthrough, "Falta la capa de passthrough.");
+            var planter = GameObject.Find("Interactive").transform.Find("Planter"); // oculto: Find no lo ve directo
+            var farTree = GameObject.Find("Trees").transform.GetChild(0);
 
-            toggle.Set(true);
-            Assert.IsFalse(toggle.environment.activeSelf);
-            Assert.IsFalse(toggle.layer.hidden);
-            Assert.AreEqual(0f, toggle.rigCamera.backgroundColor.a, "El fondo debe ser transparente para ver la sala.");
+            reveal.Apply(2f); // preparación: la sala real
+            Assert.IsTrue(reveal.ShowingRoom);
+            Assert.IsFalse(reveal.passthrough.hidden);
+            Assert.AreEqual(0f, reveal.rigCamera.backgroundColor.a, "Fondo transparente para ver la sala.");
+            Assert.AreEqual(0f, reveal.ItemVisibility(planter), 1e-3f);
 
-            toggle.Set(false);
-            Assert.IsTrue(toggle.environment.activeSelf);
-            Assert.IsTrue(toggle.layer.hidden);
-            Assert.AreEqual(CameraClearFlags.Skybox, toggle.rigCamera.clearFlags);
+            reveal.SetProgress(0.3f, 2f); // a un tercio de la entrada: lo cercano ya está, lo lejano no
+            Assert.AreEqual(1f, reveal.ItemVisibility(planter), 1e-3f);
+            Assert.AreEqual(0f, reveal.ItemVisibility(farTree), 1e-3f, "Los árboles de fondo (18 m o más) aparecen después.");
+
+            reveal.SetProgress(1f, 2f); // parque completo
+            Assert.IsFalse(reveal.ShowingRoom);
+            Assert.IsTrue(reveal.passthrough.hidden);
+            Assert.AreEqual(CameraClearFlags.Skybox, reveal.rigCamera.clearFlags);
+            Assert.AreEqual(1f, reveal.ItemVisibility(farTree), 1e-3f);
+            Assert.IsFalse(reveal.skyDome.gameObject.activeSelf, "Con el parque completo se usa el skybox.");
+
+            Assert.AreEqual(0f, RevealMath.Progress(new ParqueVR.ZonaInteractiva.Session.SessionStep(
+                ParqueVR.ZonaInteractiva.Session.StepKind.Closing), 45f, 45f), 1e-4f, "El cierre termina en la sala.");
         }
     }
 }
