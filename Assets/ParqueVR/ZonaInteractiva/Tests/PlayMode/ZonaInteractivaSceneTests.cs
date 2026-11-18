@@ -75,6 +75,32 @@ namespace ParqueVR.ZonaInteractiva.Tests
         }
 
         [Test]
+        public void ArmStageFollowsTheSessionStage()
+        {
+            var stages = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Arm.ArmStageController>();
+            var m = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Session.SessionOrchestrator>().Machine;
+            Assert.IsNotNull(stages, "Falta el controlador de etapas en ArmRig.");
+            Assert.AreSame(stages, stages.arm.stages);
+
+            Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Arm.ArmCalibrator>().CalibrateWithDefaults();
+            Assert.AreEqual(ParqueVR.ZonaInteractiva.Arm.ArmStageMode.Direct, stages.Mode, "La entrada usa el brazo directo.");
+
+            m.SkipStep(); // etapa 1, activa
+            Assert.AreEqual(ParqueVR.ZonaInteractiva.Arm.ArmStageMode.Mirror, stages.Mode);
+            Assert.IsFalse(stages.HealthyGrabEnabled, "En espejo agarra la mano virtual, no la sana.");
+            Assert.AreSame(stages.arm.profile.side == ParqueVR.ZonaInteractiva.Arm.ArmSide.Right ? stages.arm.leftHand : stages.arm.rightHand,
+                stages.SourceHand, "En espejo la fuente es la mano sana.");
+
+            m.SkipStep(); m.SkipStep(); // etapa 2, activa
+            Assert.AreEqual(ParqueVR.ZonaInteractiva.Arm.ArmStageMode.Direct, stages.Mode);
+            Assert.IsTrue(stages.HealthyGrabEnabled);
+
+            m.SkipStep(); m.SkipStep(); // etapa 3, activa
+            Assert.AreEqual(ParqueVR.ZonaInteractiva.Arm.ArmStageMode.Attenuated, stages.Mode);
+            Assert.AreEqual(0.7f, stages.attenuationFactor, 1e-4f, "El factor sale de la configuración.");
+        }
+
+        [Test]
         public void NoLocomotionComponents()
         {
             var names = Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include)

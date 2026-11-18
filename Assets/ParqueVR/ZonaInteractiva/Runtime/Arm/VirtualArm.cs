@@ -21,6 +21,8 @@ namespace ParqueVR.ZonaInteractiva.Arm
         [Tooltip("Esqueleto de cuerpo (OVRBody + OVRSkeleton tipo Body). Opcional.")]
         public OVRSkeleton bodySkeleton;
         public ElbowSource elbowSource = ElbowSource.Auto;
+        [Tooltip("Etapas del brazo (F5). Sin él, el brazo copia siempre a la mano afectada.")]
+        public ArmStageController stages;
 
         public ArmProfile profile = new ArmProfile();
         public Material skinMaterial;
@@ -68,14 +70,18 @@ namespace ParqueVR.ZonaInteractiva.Arm
 
         public void UpdateArm(float dt)
         {
-            var hand = AffectedHand;
-            bool tracked = profile.calibrated && hand != null && hand.IsTracked;
+            var hand = stages != null ? stages.SourceHand : AffectedHand;
+            Matrix4x4 toVirtual = Matrix4x4.identity;
+            bool tracked = profile.calibrated && hand != null && hand.IsTracked
+                           && (stages == null || stages.Evaluate(dt, out toVirtual));
+            bool direct = stages == null || (stages.Mode == ArmStageMode.Direct && stages.Blend >= 1f);
 
             if (tracked)
             {
                 untrackedFor = 0f;
-                Wrist = hand.transform.position;
-                Elbow = ComputeElbow(Wrist);
+                Wrist = toVirtual.MultiplyPoint3x4(hand.transform.position);
+                // El seguimiento de cuerpo describe el brazo real: solo sirve cuando el virtual lo copia.
+                Elbow = direct ? ComputeElbow(Wrist) : EstimatedElbow(Wrist);
                 PlaceForearm(Elbow, Wrist);
             }
             else
@@ -87,6 +93,7 @@ namespace ParqueVR.ZonaInteractiva.Arm
             if (!profile.calibrated) target = 0f;
             Visibility = Mathf.MoveTowards(Visibility, target, fadeSeconds > 0f ? dt / fadeSeconds : 1f);
             ApplyVisibility();
+            if (stages != null && profile.calibrated) stages.DrawVirtualHand(toVirtual, Visibility);
         }
 
         Vector3 ComputeElbow(Vector3 wrist)
@@ -98,6 +105,12 @@ namespace ParqueVR.ZonaInteractiva.Arm
                 return tracked;
             }
 
+            return EstimatedElbow(wrist);
+        }
+
+        Vector3 EstimatedElbow(Vector3 wrist)
+        {
+            UsingBodyTracking = false;
             Camera cam = rig != null && rig.centerEyeAnchor != null ? rig.centerEyeAnchor.GetComponent<Camera>() : Camera.main;
             Vector3 head = cam != null ? cam.transform.position : Vector3.up * 1.15f;
             Vector3 shoulder = ArmMath.EstimateShoulder(head, profile.bodyYaw, profile.side, profile.shoulderDown, profile.shoulderLateral);
