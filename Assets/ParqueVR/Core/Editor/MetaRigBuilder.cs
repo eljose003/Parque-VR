@@ -22,9 +22,10 @@ namespace ParqueVR.Core.EditorTools
             public OVRHand leftHand, rightHand;
             public Transform leftController, rightController;
             public OVRPassthroughLayer passthrough;
+            public OVRSkeleton bodySkeleton;
         }
 
-        public static Rig CreateSeatedRig(bool withPassthrough)
+        public static Rig CreateSeatedRig(bool withPassthrough, bool withBodyTracking = false)
         {
             var rig = new Rig { root = Instantiate(CameraRigPrefab, null) };
             rig.root.name = "OVRCameraRig";
@@ -56,6 +57,28 @@ namespace ParqueVR.Core.EditorTools
                 if (config.insightPassthroughSupport == OVRProjectConfig.FeatureSupport.None)
                 {
                     config.insightPassthroughSupport = OVRProjectConfig.FeatureSupport.Supported;
+                    OVRProjectConfig.CommitProjectConfig(config);
+                }
+            }
+            if (withBodyTracking)
+            {
+                // Seguimiento de cuerpo (Movement SDK) para el codo y el antebrazo. Pide un permiso al abrir la app.
+                var body = new GameObject("BodyTracking");
+                body.transform.SetParent(space, false);
+                body.AddComponent<OVRBody>();
+                rig.bodySkeleton = body.AddComponent<OVRSkeleton>();
+                var sk = new SerializedObject(rig.bodySkeleton);
+                var type = sk.FindProperty("_skeletonType");
+                type.enumValueIndex = Array.IndexOf(type.enumNames, "Body");
+                sk.FindProperty("_updateRootPose").boolValue = false;
+                sk.ApplyModifiedPropertiesWithoutUndo();
+                var ms = new SerializedObject(manager);
+                ms.FindProperty("requestBodyTrackingPermissionOnStartup").boolValue = true; // permiso en tiempo de ejecución
+                ms.ApplyModifiedPropertiesWithoutUndo();
+                var config = OVRProjectConfig.CachedProjectConfig;
+                if (config.bodyTrackingSupport == OVRProjectConfig.FeatureSupport.None)
+                {
+                    config.bodyTrackingSupport = OVRProjectConfig.FeatureSupport.Supported;
                     OVRProjectConfig.CommitProjectConfig(config);
                 }
             }

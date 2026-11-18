@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using ParqueVR.Core;
 using ParqueVR.Core.EditorTools;
+using ParqueVR.ZonaInteractiva.Arm;
 using ParqueVR.ZonaInteractiva.DebugTools;
 using ParqueVR.ZonaInteractiva.Session;
 using ParqueVR.ZonaInteractiva.Transition;
@@ -45,11 +46,22 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             // Paciente sentado en el origen, mirando a +Z.
             new GameObject("PatientAnchor");
 
-            var rig = MetaRigBuilder.CreateSeatedRig(withPassthrough: true);
+            var rig = MetaRigBuilder.CreateSeatedRig(withPassthrough: true, withBodyTracking: true);
             var session = new GameObject("Session");
             var orchestrator = session.AddComponent<SessionOrchestrator>();
             orchestrator.config = GetOrCreateConfig();
-            new GameObject("ArmRig");
+            orchestrator.autoCompletePreparation = false; // la preparación termina con la calibración
+
+            var armRig = new GameObject("ArmRig");
+            var arm = armRig.AddComponent<VirtualArm>();
+            arm.rig = rig.root.GetComponent<OVRCameraRig>();
+            arm.leftHand = rig.leftHand;
+            arm.rightHand = rig.rightHand;
+            arm.bodySkeleton = rig.bodySkeleton;
+            arm.skinMaterial = SkinMaterial();
+            var calibrator = armRig.AddComponent<ArmCalibrator>();
+            calibrator.arm = arm;
+            calibrator.orchestrator = orchestrator;
             new GameObject("Interactive");
             new GameObject("Stimuli");
 
@@ -78,7 +90,9 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
 
             var debug = new GameObject("Debug");
             debug.AddComponent<NoHeadsetPreview>();
-            debug.AddComponent<SessionDebugPanel>().orchestrator = orchestrator;
+            var panel = debug.AddComponent<SessionDebugPanel>();
+            panel.orchestrator = orchestrator;
+            panel.calibrator = calibrator;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings();
@@ -90,6 +104,27 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
         {
             try { Build(); }
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
+        /// <summary>
+        /// Piel sana estilizada, mate y transparente para el fundido al perder la mano.
+        /// Tono provisorio: se valida con el equipo clínico (F2, tarea 5).
+        /// </summary>
+        static Material SkinMaterial()
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "ZI_Skin" };
+            m.SetColor("_BaseColor", Hex(0xE2B898));
+            m.SetFloat("_Metallic", 0f);
+            m.SetFloat("_Smoothness", 0.15f);
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            return SaveMaterial(m);
         }
 
         static SessionConfig GetOrCreateConfig()

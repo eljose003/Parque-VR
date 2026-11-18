@@ -1,3 +1,4 @@
+using ParqueVR.ZonaInteractiva.Arm;
 using ParqueVR.ZonaInteractiva.Session;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,6 +10,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
     ///
     ///   Editor:  N siguiente paso · Espacio pausar · Z entrar/salir de la zona segura
     ///            + / - nivel de la escalera · H mostrar u ocultar
+    ///            I / D brazo afectado izquierdo o derecho · K calibrar con medidas por defecto
     ///   Quest:   A siguiente paso · X pausar · Y entrar/salir de la zona segura
     ///
     /// El menú en la palma queda pendiente. No usa vibración.
@@ -16,6 +18,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
     public class SessionDebugPanel : MonoBehaviour
     {
         public SessionOrchestrator orchestrator;
+        public ArmCalibrator calibrator;
         public Vector3 panelPosition = new Vector3(0f, 1.55f, 1.6f);
         public bool visible = true;
 
@@ -25,6 +28,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
         void Start()
         {
             if (orchestrator == null) orchestrator = FindAnyObjectByType<SessionOrchestrator>();
+            if (calibrator == null) calibrator = FindAnyObjectByType<ArmCalibrator>();
             BuildPanel();
         }
 
@@ -33,7 +37,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             if (orchestrator == null || orchestrator.Machine == null) return;
             HandleInput(orchestrator.Machine);
             panel.SetActive(visible);
-            if (visible) label.text = Describe(orchestrator.Snapshot);
+            if (visible) label.text = Describe(orchestrator.Snapshot) + DescribeArm();
         }
 
         void HandleInput(SessionStateMachine m)
@@ -52,6 +56,12 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
                 if (kb.equalsKey.wasPressedThisFrame || kb.numpadPlusKey.wasPressedThisFrame) levelDelta = 1;
                 if (kb.minusKey.wasPressedThisFrame || kb.numpadMinusKey.wasPressedThisFrame) levelDelta = -1;
                 if (kb.hKey.wasPressedThisFrame) visible = !visible;
+                if (calibrator != null)
+                {
+                    if (kb.iKey.wasPressedThisFrame) calibrator.SetSide(ArmSide.Left);
+                    if (kb.dKey.wasPressedThisFrame) calibrator.SetSide(ArmSide.Right);
+                    if (kb.kKey.wasPressedThisFrame) calibrator.CalibrateWithDefaults();
+                }
             }
 
             if (!m.Started) { if (next) m.Start(); return; }
@@ -70,6 +80,17 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
                    $"{Name(s.step)}\n" +
                    $"Queda {remaining} · Sesión {(int)s.sessionElapsed / 60}:{(int)s.sessionElapsed % 60:00}\n" +
                    $"Nivel de estímulos {s.level}{(s.stimuliActive ? " (activos)" : "")}";
+        }
+
+        string DescribeArm()
+        {
+            if (calibrator == null || calibrator.arm == null) return "";
+            var p = calibrator.arm.profile;
+            string side = p.side == ArmSide.Left ? "izquierdo" : "derecho";
+            if (calibrator.Calibrating)
+                return $"\nBrazo {side}: extiende la mano y mantenla quieta ({calibrator.calibration.HeldFor:0.0} s)";
+            string source = calibrator.arm.UsingBodyTracking ? "seguimiento de cuerpo" : "codo estimado";
+            return p.calibrated ? $"\nBrazo {side} · {p.upperArmLength + p.forearmLength:0.00} m · {source}" : $"\nBrazo {side} sin calibrar";
         }
 
         static string Name(SessionStep step)
@@ -95,7 +116,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             var canvas = panel.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.worldCamera = Camera.main;
-            ((RectTransform)panel.transform).sizeDelta = new Vector2(700f, 220f);
+            ((RectTransform)panel.transform).sizeDelta = new Vector2(760f, 260f);
 
             var background = new GameObject("Background").AddComponent<Image>();
             background.transform.SetParent(panel.transform, false);
