@@ -5,7 +5,9 @@
         "ParqueVR.Core",
         "Oculus.VR",
         "Unity.InputSystem",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "SafeZone.Runtime",
+        "ParqueVR.ZonaSegura"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -23,12 +23,24 @@ Todas en `Assets/ParqueVR/Scenes/`.
 
 | Escena | Para qué |
 |---|---|
-| `Inicio.unity` | Primera escena del APK. Tiene el rig de Meta y carga encima la zona segura. En la fase F8 pasará a cargar la zona interactiva. |
-| `ZonaInteractiva_Modo1.unity` | Zona interactiva. Por ahora tiene la base de la fase F0: rig, suelo, luz y passthrough. |
+| `Inicio.unity` | Primera escena del APK. Solo abre la zona interactiva. |
+| `ZonaInteractiva_Modo1.unity` | La sesión del Modo 1 completa: brazo virtual, flores, estímulos, apertura desde la sala real y paso a la zona segura. |
+| `ZonaSegura_Prueba.unity` | La zona segura sola con el rig de Meta, para probarla aparte en el visor. |
 
-La zona segura original está en `Assets/SafeZone/Scenes/ZonaSegura_Parque.unity`. **No se editan archivos de `Assets/SafeZone/`.** `Inicio` la carga sin modificarla.
+La zona segura original está en `Assets/SafeZone/Scenes/ZonaSegura_Parque.unity`. **No se editan archivos de `Assets/SafeZone/`.** La zona interactiva la precarga apagada y la abre sin modificarla.
 
-**Probar sin visor:** abre una escena y aprieta Play. La cámara queda a la altura de una persona sentada. Mantén el botón derecho del ratón para mirar alrededor. En la zona interactiva, la tecla **P** alterna entre el parque y el passthrough.
+**Probar sin visor:** abre `ZonaInteractiva_Modo1` y aprieta Play. La cámara queda a la altura de una persona sentada; mantén el botón derecho del ratón para mirar. La sesión parte en la sala real, que en el editor se ve negra. Los atajos del panel de pruebas son:
+
+| Tecla | Acción | En el Quest |
+|---|---|---|
+| K | Calibrar con medidas por defecto (empieza la apertura del parque) | — |
+| I / D | Brazo afectado izquierdo o derecho | — |
+| N | Siguiente paso de la sesión | A |
+| Espacio | Pausar o continuar | X |
+| Z | Entrar o volver de la zona segura | Y |
+| T | Terminar la sesión desde la zona segura | — |
+| + / − | Subir o bajar el nivel de estímulos | — |
+| H | Mostrar u ocultar el panel | — |
 
 ## Herramientas (menú *Tools → Parque VR*)
 
@@ -36,7 +48,9 @@ La zona segura original está en `Assets/SafeZone/Scenes/ZonaSegura_Parque.unity
 |---|---|
 | Configurar Meta XR SDK | Vuelve a aplicar la configuración de Meta: OpenXR, manos y controles, y ajustes recomendados. |
 | Construir escena Inicio | Regenera `Inicio.unity`. |
-| Construir escena Zona Interactiva (F0) | Regenera `ZonaInteractiva_Modo1.unity`. |
+| Construir escena Zona Interactiva | Regenera `ZonaInteractiva_Modo1.unity`. |
+| Construir escena ZonaSegura_Prueba | Regenera la escena de prueba de la zona segura. |
+| Ordenar escenas del build | Deja Inicio primera y las demás escenas en orden. |
 | Compilar APK para Quest | Genera `Builds/Android/ParqueVR.apk`, que arranca en `Inicio`. |
 | Compilar APK (empieza en Zona Interactiva) | Genera `Builds/Android/ParqueVR_ZonaInteractiva.apk`, que arranca en la zona interactiva. |
 

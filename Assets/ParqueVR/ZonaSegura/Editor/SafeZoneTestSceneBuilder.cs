@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ParqueVR.Core;
+using ParqueVR.Core.EditorTools;
 using ParqueVR.ZonaSegura;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -12,16 +13,16 @@ using UnityEngine.SceneManagement;
 namespace ParqueVR.ZonaSegura.EditorTools
 {
     /// <summary>
-    /// Construye la escena «Inicio», que abre la zona segura con el rig de Meta, sin modificar
-    /// ningún archivo de Assets/SafeZone. También deja ambas escenas en Build Settings.
+    /// Construye la escena de prueba «ZonaSegura_Prueba», que abre la zona segura sola con el rig de Meta, sin modificar
+    /// ningún archivo de Assets/SafeZone. Sirve para probar la zona segura sola en el visor.
     ///
     /// Desde la terminal:
     ///   Unity -batchmode -quit -projectPath . -buildTarget Android
-    ///         -executeMethod ParqueVR.ZonaSegura.EditorTools.InicioSceneBuilder.BuildFromCommandLine
+    ///         -executeMethod ParqueVR.ZonaSegura.EditorTools.SafeZoneTestSceneBuilder.BuildFromCommandLine
     /// </summary>
-    public static class InicioSceneBuilder
+    public static class SafeZoneTestSceneBuilder
     {
-        public const string ScenePath = "Assets/ParqueVR/Scenes/Inicio.unity";
+        public const string ScenePath = "Assets/ParqueVR/Scenes/ZonaSegura_Prueba.unity";
         public const string SafeZoneScenePath = "Assets/SafeZone/Scenes/ZonaSegura_Parque.unity";
         const string RayMaterialPath = "Assets/ParqueVR/ZonaSegura/Materials/PVR_PointerRay.mat";
 
@@ -29,7 +30,7 @@ namespace ParqueVR.ZonaSegura.EditorTools
         const string HandPrefab = "Packages/com.meta.xr.sdk.core/Prefabs/OVRHandPrefab.prefab";
         const string ControllerPrefab = "Packages/com.meta.xr.sdk.core/Prefabs/OVRControllerPrefab.prefab";
 
-        [MenuItem("Tools/Parque VR/Construir escena Inicio")]
+        [MenuItem("Tools/Parque VR/Construir escena ZonaSegura_Prueba")]
         public static void Build()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -68,7 +69,7 @@ namespace ParqueVR.ZonaSegura.EditorTools
 
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ScenePath));
             EditorSceneManager.SaveScene(scene, ScenePath);
-            UpdateBuildSettings();
+            BuildScenes.Sync();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Parque VR] Escena creada en {ScenePath}.");
         }
@@ -200,24 +201,5 @@ namespace ParqueVR.ZonaSegura.EditorTools
             return mat;
         }
 
-        /// <summary>
-        /// Deja primero la escena de Meta y luego la zona segura (que se carga por nombre).
-        /// Las demás escenas se mantienen en la lista, desactivadas.
-        /// </summary>
-        static void UpdateBuildSettings()
-        {
-            var scenes = new List<EditorBuildSettingsScene>
-            {
-                new EditorBuildSettingsScene(ScenePath, true),
-                new EditorBuildSettingsScene(SafeZoneScenePath, true),
-            };
-            foreach (var s in EditorBuildSettings.scenes)
-            {
-                if (s.path == ScenePath || s.path == SafeZoneScenePath) continue;
-                if (!System.IO.File.Exists(s.path)) continue; // escenas movidas o borradas
-                scenes.Add(new EditorBuildSettingsScene(s.path, false));
-            }
-            EditorBuildSettings.scenes = scenes.ToArray();
-        }
     }
 }
