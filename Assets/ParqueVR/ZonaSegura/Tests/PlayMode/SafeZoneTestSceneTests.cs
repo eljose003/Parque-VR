@@ -123,7 +123,8 @@ namespace ParqueVR.ZonaSegura.Tests
                 var ray = new Ray(origin, (start.transform.position - origin).normalized);
                 Assert.IsTrue(start.Raycast(ray, 6f, out _), "El rayo hacia el botón no lo alcanza.");
             }
-            Assert.IsFalse(canvas.transform.Find("Button_RestartCycle").gameObject.activeSelf, "«Reiniciar ciclo» queda oculto.");
+            var restart = canvas.GetComponentsInChildren<RectTransform>(true).First(r => r.name == "Button_RestartCycle");
+            Assert.IsFalse(restart.gameObject.activeSelf, "«Reiniciar ciclo» queda oculto.");
 
             start.Activate();
             yield return null;

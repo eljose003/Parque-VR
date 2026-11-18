@@ -20,6 +20,35 @@ namespace ParqueVR.ZonaInteractiva.Tests
         }
 
         [UnityTest]
+        public IEnumerator FinishInTheSafeZoneEndsInTheRealRoom()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            yield return SceneManager.LoadSceneAsync("Inicio", LoadSceneMode.Single);
+            yield return WaitUntil(() => Object.FindAnyObjectByType<Bridge>() != null, 10f);
+            var bridge = Object.FindAnyObjectByType<Bridge>();
+            yield return WaitUntil(() => bridge.Ready, 15f);
+            var m = Object.FindAnyObjectByType<SessionOrchestrator>().Machine;
+            Object.FindAnyObjectByType<ArmCalibrator>().CalibrateWithDefaults();
+            m.SkipStep(); m.SkipStep(); // etapa 1, tranquila
+
+            bridge.RequestEnter();
+            yield return WaitUntil(() => bridge.InSafeZone, 15f);
+
+            // El paciente pulsa Terminar sin haber empezado la respiración.
+            var finish = bridge.SafeZone.GetRootGameObjects()
+                .SelectMany(r => r.GetComponentsInChildren<UnityEngine.UI.Button>(true)).First(b => b.name == "Button_Finish");
+            finish.onClick.Invoke();
+            yield return WaitUntil(() => !bridge.InSafeZone && !bridge.Busy, 20f);
+
+            Assert.IsTrue(m.Finished, "La experiencia termina, sin volver al parque.");
+            var reveal = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Transition.ParkReveal>();
+            Assert.IsTrue(reveal.ShowingRoom, "Queda la sala real.");
+            Assert.IsFalse(reveal.passthrough.hidden, "El passthrough está encendido.");
+            Assert.AreEqual(0f, bridge.rigCamera.backgroundColor.a, "Fondo transparente para ver la sala.");
+            Assert.AreEqual(0f, reveal.ItemVisibility(GameObject.Find("Interactive").transform.Find("Planter")), 1e-3f, "El parque no se ve.");
+        }
+
+        [UnityTest]
         public IEnumerator FullRoundTripToTheSafeZone()
         {
             LogAssert.ignoreFailingMessages = true;
@@ -51,8 +80,7 @@ namespace ParqueVR.ZonaInteractiva.Tests
 
             var breathing = bridge.SafeZone.GetRootGameObjects()
                 .SelectMany(r => r.GetComponentsInChildren<global::SafeZone.Breathing.BreathingController>(true)).First();
-            breathing.StartExercise();
-            breathing.StopExercise(); // el paciente pulsa Terminar
+            breathing.onExerciseCompleted.Invoke(); // la respiración terminó sola
             yield return WaitUntil(() => !bridge.InSafeZone && !bridge.Busy, 20f);
 
             Assert.AreEqual("ZonaInteractiva_Modo1", SceneManager.GetActiveScene().name);

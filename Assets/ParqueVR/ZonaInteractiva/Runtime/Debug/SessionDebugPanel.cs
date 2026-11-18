@@ -128,30 +128,36 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             panel.transform.localScale = Vector3.one * 0.001f;
 
             var canvas = panel.AddComponent<Canvas>();
-            ((RectTransform)panel.transform).sizeDelta = new Vector2(760f, 260f);
+            Transform frame = panel.transform;
             if (OnDesktop)
             {
                 // En un PC (con Link) va en la pantalla del computador: el visor no lo dibuja.
+                // Unity hace que un lienzo de pantalla ocupe toda la pantalla, así que el panel va en un
+                // marco propio, arriba a la izquierda.
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = 40;
-                var rt = (RectTransform)panel.transform;
-                rt.localScale = Vector3.one * 0.6f;
+                var rt = new GameObject("Frame", typeof(RectTransform)).GetComponent<RectTransform>();
+                rt.SetParent(panel.transform, false);
                 rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+                rt.sizeDelta = new Vector2(760f, 260f);
+                rt.localScale = Vector3.one * 0.6f;
                 rt.anchoredPosition = new Vector2(20f, -20f);
+                frame = rt;
             }
             else
             {
                 canvas.renderMode = RenderMode.WorldSpace;
                 canvas.worldCamera = Camera.main;
+                ((RectTransform)panel.transform).sizeDelta = new Vector2(760f, 260f);
             }
 
             var background = new GameObject("Background").AddComponent<Image>();
-            background.transform.SetParent(panel.transform, false);
+            background.transform.SetParent(frame, false);
             background.color = new Color(0.96f, 0.94f, 0.88f, 0.85f);
             Stretch(background.rectTransform);
 
             label = new GameObject("Label").AddComponent<Text>();
-            label.transform.SetParent(panel.transform, false);
+            label.transform.SetParent(frame, false);
             label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             label.fontSize = 34;
             label.color = new Color(0.25f, 0.3f, 0.28f);
