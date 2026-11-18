@@ -341,6 +341,18 @@ Tareas:
 
 ### F4. Recolección de flores
 
+**Avance (rama `feat/zona-interactiva-f4-flores`):** hechas las tareas 1 a 8, con dos cambios respecto del plan.
+- **Agarre propio** (`FlowerGrabber`): pellizco del índice con la mano, o botón de agarre del control. No usa el Interaction SDK: necesita menos piezas en la escena y no vibra. Se puede reemplazar sin tocar la recolección.
+- **Flores y canastos propios**, low-poly y generados por código, en vez de la margarita de Emilulz y la canasta de picnic. Así se controlan los colores exactos del diseño. Los canastos llevan una cinta de su color y su símbolo (círculo, triángulo o cuadrado).
+- **Jardinera** a 0,68 m frente al paciente. Hay 5 flores en un arco de 70° dentro del 80 % del alcance calibrado, y una flor nueva aparece 1,2 s después de cada acierto.
+- **Al acertar**, la flor brilla y suena un tono suave generado por código. Al equivocarse, vuelve sola en 1 s, sin sonido.
+- **Conexión con la sesión:** las flores aparecen en la fase activa y se ocultan en la tranquila. Se congelan en pausa y en la zona segura.
+- **Pruebas:** pasan 3 pruebas EditMode y 4 PlayMode nuevas.
+- **Falta:**
+  - Probar el agarre en el Quest con la mano afectada y la sana (tarea 3).
+  - Validar la ubicación de la jardinera y los canastos.
+  - Decidir en la etapa 1 (modo espejo) qué mano sostiene la flor (F5, tarea 6).
+
 **Tarjetas:** #11. **Depende de:** F1 (entorno) y F2 (alcance medido en la calibración). **Necesita:** elegir los assets de flor y canasto (decisión 5 del diseño).
 
 Tareas:

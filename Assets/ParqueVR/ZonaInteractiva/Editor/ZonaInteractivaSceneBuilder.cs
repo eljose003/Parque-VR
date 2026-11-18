@@ -6,6 +6,7 @@ using ParqueVR.Core;
 using ParqueVR.Core.EditorTools;
 using ParqueVR.ZonaInteractiva.Arm;
 using ParqueVR.ZonaInteractiva.DebugTools;
+using ParqueVR.ZonaInteractiva.Flowers;
 using ParqueVR.ZonaInteractiva.Session;
 using ParqueVR.ZonaInteractiva.Transition;
 using UnityEditor;
@@ -62,7 +63,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             var calibrator = armRig.AddComponent<ArmCalibrator>();
             calibrator.arm = arm;
             calibrator.orchestrator = orchestrator;
-            new GameObject("Interactive");
+            BuildFlowers(orchestrator, arm, rig);
             new GameObject("Stimuli");
 
             var environment = new GameObject("Environment");
@@ -127,6 +128,69 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.renderQueue = (int)RenderQueue.Transparent;
             return SaveMaterial(m);
+        }
+
+        /// <summary>
+        /// F4: jardinera a la altura de una mesa frente al paciente sentado, flores en un arco al
+        /// alcance y tres canastos a los lados. Ubicación provisoria, a validar en el visor.
+        /// </summary>
+        static void BuildFlowers(SessionOrchestrator orchestrator, VirtualArm arm, MetaRigBuilder.Rig rig)
+        {
+            var root = new GameObject("Interactive").transform;
+            const float top = 0.68f;
+
+            var planter = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            planter.name = "Planter";
+            planter.transform.SetParent(root, false);
+            planter.transform.localPosition = new Vector3(0f, (top - 0.02f) * 0.5f, 0.42f);
+            planter.transform.localScale = new Vector3(1.5f, top - 0.02f, 0.62f);
+            planter.GetComponent<MeshRenderer>().sharedMaterial = MatteMaterial("ZI_PlanterWood", ParkPalette.Wood);
+            UnityEngine.Object.DestroyImmediate(planter.GetComponent<Collider>());
+            var soil = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            soil.name = "Soil";
+            soil.transform.SetParent(root, false);
+            soil.transform.localPosition = new Vector3(0f, top - 0.01f, 0.42f);
+            soil.transform.localScale = new Vector3(1.44f, 0.02f, 0.56f);
+            soil.GetComponent<MeshRenderer>().sharedMaterial = MatteMaterial("ZI_Soil", ParkPalette.Soil);
+            UnityEngine.Object.DestroyImmediate(soil.GetComponent<Collider>());
+
+            var collection = root.gameObject.AddComponent<FlowerCollection>();
+            collection.petalMaterial = MatteMaterial("ZI_FlowerPetal", Color.white);
+            collection.centerMaterial = MatteMaterial("ZI_FlowerCenter", ParkPalette.FlowerCenter);
+            collection.stemMaterial = MatteMaterial("ZI_FlowerStem", ParkPalette.Hex(0x7A9E75));
+            collection.patientAnchor = GameObject.Find("PatientAnchor").transform;
+            collection.surfaceHeight = top;
+            collection.arcDegrees = 70f;
+            collection.arm = arm;
+
+            var wicker = MatteMaterial("ZI_BasketWicker", ParkPalette.DeckSand);
+            var ribbon = MatteMaterial("ZI_BasketRibbon", Color.white);
+            (FlowerColor color, float angle, float radius)[] baskets =
+                { (FlowerColor.Amarillo, -75f, 0.52f), (FlowerColor.Lila, -50f, 0.58f), (FlowerColor.Azul, 65f, 0.52f) };
+            foreach (var (color, angle, radius) in baskets)
+            {
+                Vector3 pos = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius + Vector3.up * top;
+                collection.baskets.Add(Basket.Create(color, root, pos, wicker, ribbon));
+            }
+
+            var binding = root.gameObject.AddComponent<FlowerSessionBinding>();
+            binding.orchestrator = orchestrator;
+            binding.collection = collection;
+
+            AddGrabber(root, "Grabber_Left", collection, rig.leftHand, rig.leftController, OVRInput.Controller.LTouch);
+            AddGrabber(root, "Grabber_Right", collection, rig.rightHand, rig.rightController, OVRInput.Controller.RTouch);
+        }
+
+        static void AddGrabber(Transform parent, string name, FlowerCollection collection, OVRHand hand,
+            Transform controllerAnchor, OVRInput.Controller controller)
+        {
+            var g = new GameObject(name).AddComponent<FlowerGrabber>();
+            g.transform.SetParent(parent, false);
+            g.collection = collection;
+            g.hand = hand;
+            g.handSkeleton = hand.GetComponent<OVRSkeleton>();
+            g.controllerAnchor = controllerAnchor;
+            g.controller = controller;
         }
 
         static SessionConfig GetOrCreateConfig()
