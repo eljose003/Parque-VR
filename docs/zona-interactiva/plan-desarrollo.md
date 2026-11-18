@@ -247,6 +247,15 @@ Tareas:
 
 ### F2. Brazo virtual
 
+**Avance (rama `feat/zona-interactiva-f2-brazo`):** hechas las tareas 3 a 8 en código; falta probarlas en el visor. El código está en `Assets/ParqueVR/ZonaInteractiva/Runtime/Arm/`.
+- El codo sale del seguimiento de cuerpo del Movement SDK cuando hay datos confiables; si no, se estima con dos segmentos desde el hombro calibrado. El panel de pruebas muestra cuál se está usando, para comparar los dos enfoques (tarea 1).
+- La calibración termina la preparación de la sesión: mano extendida y quieta 2 s.
+- El lado afectado lo elige el terapeuta (teclas I y D en el panel de pruebas). El panel con botones para el paciente queda pendiente.
+- El antebrazo es un tronco de cono low-poly de 10 caras, en un tono de piel provisorio (`ZI_Skin`), unido a la mano del SDK de Meta. Tiene 8 puntos de apoyo y se desvanece a los 0,5 s de perder la mano.
+- La app pide el permiso de seguimiento de cuerpo al abrir.
+- Pasan 5 pruebas EditMode nuevas y 1 PlayMode.
+- Falta la prueba en el Quest y la prueba interna 1 (#15).
+
 **Tarjetas:** #8 y prueba interna 1 (#15). **Depende de:** F0 y D2. **Riesgo principal del proyecto.**
 
 Tareas:

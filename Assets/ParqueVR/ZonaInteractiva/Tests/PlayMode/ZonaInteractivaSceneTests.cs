@@ -34,12 +34,12 @@ namespace ParqueVR.ZonaInteractiva.Tests
             var orchestrator = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Session.SessionOrchestrator>();
             Assert.IsNotNull(orchestrator, "Falta el orquestador en Session.");
             Assert.IsNotNull(orchestrator.config, "Falta el asset de configuración.");
-            Assert.AreEqual(ParqueVR.ZonaInteractiva.Session.StepKind.Entry, orchestrator.Machine.Step.kind,
-                "Sin calibración (F2), la sesión arranca en la entrada.");
+            Assert.AreEqual(ParqueVR.ZonaInteractiva.Session.StepKind.Preparation, orchestrator.Machine.Step.kind,
+                "La sesión espera la calibración del brazo en la preparación.");
 
             var label = Object.FindObjectsByType<UnityEngine.UI.Text>().FirstOrDefault(t => t.name == "Label");
             Assert.IsNotNull(label, "Falta el panel de pruebas.");
-            StringAssert.Contains("Entrada", label.text);
+            StringAssert.Contains("Preparación", label.text);
 
             string dir = System.Environment.GetEnvironmentVariable("PVR_CAPTURE_DIR");
             if (string.IsNullOrEmpty(dir)) return;
@@ -53,6 +53,25 @@ namespace ParqueVR.ZonaInteractiva.Tests
             cam.targetTexture = null;
             RenderTexture.active = null;
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "ZonaInteractiva_Modo1.png"), tex.EncodeToPNG());
+        }
+
+        [Test]
+        public void CalibrationEndsPreparationAndArmHidesWithoutHandTracking()
+        {
+            var calibrator = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Arm.ArmCalibrator>();
+            var orchestrator = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Session.SessionOrchestrator>();
+            Assert.IsNotNull(calibrator, "Falta el calibrador en ArmRig.");
+            Assert.IsTrue(calibrator.Calibrating);
+            Assert.IsNotNull(calibrator.arm.bodySkeleton, "Falta el esqueleto de cuerpo.");
+            Assert.AreEqual(8, calibrator.arm.supportPoints.Count, "Faltan los puntos de apoyo.");
+
+            calibrator.CalibrateWithDefaults();
+            Assert.IsTrue(calibrator.arm.profile.calibrated);
+            Assert.AreEqual(ParqueVR.ZonaInteractiva.Session.StepKind.Entry, orchestrator.Machine.Step.kind);
+            Assert.AreEqual(0.55f * 1.03f, calibrator.arm.profile.upperArmLength + calibrator.arm.profile.forearmLength, 0.01f);
+
+            calibrator.arm.UpdateArm(1f);
+            Assert.AreEqual(0f, calibrator.arm.Visibility, 0.001f, "Sin seguimiento de manos el brazo no se muestra.");
         }
 
         [Test]
