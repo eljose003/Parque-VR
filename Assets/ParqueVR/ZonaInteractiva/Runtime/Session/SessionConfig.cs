@@ -30,6 +30,12 @@ namespace ParqueVR.ZonaInteractiva.Session
         [Tooltip("Decisión abierta 3: descartar el nivel 4 en la etapa 3 si el paciente volvió de la zona segura en esa etapa.")]
         public bool skipLevel4AfterSafeZoneInStage3;
 
+        [Header("Etapas del brazo")]
+        [Tooltip("Etapa 3: fracción del movimiento real que recorre el brazo virtual.")]
+        [Range(0.3f, 1f)] public float attenuationFactor = 0.7f;
+        [Tooltip("Segundos en que el brazo se desliza a la pose de la nueva etapa.")]
+        [Min(0f)] public float stageBlendSeconds = 1f;
+
         [Header("Vuelta de la zona segura")]
         [Tooltip("Segundos de calma, sin estímulos y con el reloj detenido, al volver. Propuesta por validar.")]
         [Min(0f)] public float calmAfterSafeZoneSeconds = 5f;

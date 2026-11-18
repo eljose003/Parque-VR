@@ -60,10 +60,14 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             arm.rightHand = rig.rightHand;
             arm.bodySkeleton = rig.bodySkeleton;
             arm.skinMaterial = SkinMaterial();
+            var stages = armRig.AddComponent<ArmStageController>();
+            stages.arm = arm;
+            stages.orchestrator = orchestrator;
+            arm.stages = stages;
             var calibrator = armRig.AddComponent<ArmCalibrator>();
             calibrator.arm = arm;
             calibrator.orchestrator = orchestrator;
-            BuildFlowers(orchestrator, arm, rig);
+            BuildFlowers(orchestrator, arm, rig, stages);
             new GameObject("Stimuli");
 
             var environment = new GameObject("Environment");
@@ -134,7 +138,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
         /// F4: jardinera a la altura de una mesa frente al paciente sentado, flores en un arco al
         /// alcance y tres canastos a los lados. Ubicación provisoria, a validar en el visor.
         /// </summary>
-        static void BuildFlowers(SessionOrchestrator orchestrator, VirtualArm arm, MetaRigBuilder.Rig rig)
+        static void BuildFlowers(SessionOrchestrator orchestrator, VirtualArm arm, MetaRigBuilder.Rig rig, ArmStageController stages)
         {
             var root = new GameObject("Interactive").transform;
             const float top = 0.68f;
@@ -177,12 +181,12 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             binding.orchestrator = orchestrator;
             binding.collection = collection;
 
-            AddGrabber(root, "Grabber_Left", collection, rig.leftHand, rig.leftController, OVRInput.Controller.LTouch);
-            AddGrabber(root, "Grabber_Right", collection, rig.rightHand, rig.rightController, OVRInput.Controller.RTouch);
+            AddGrabber(root, "Grabber_Left", collection, rig.leftHand, rig.leftController, OVRInput.Controller.LTouch, stages, ArmSide.Left);
+            AddGrabber(root, "Grabber_Right", collection, rig.rightHand, rig.rightController, OVRInput.Controller.RTouch, stages, ArmSide.Right);
         }
 
         static void AddGrabber(Transform parent, string name, FlowerCollection collection, OVRHand hand,
-            Transform controllerAnchor, OVRInput.Controller controller)
+            Transform controllerAnchor, OVRInput.Controller controller, ArmStageController stages, ArmSide side)
         {
             var g = new GameObject(name).AddComponent<FlowerGrabber>();
             g.transform.SetParent(parent, false);
@@ -191,6 +195,8 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             g.handSkeleton = hand.GetComponent<OVRSkeleton>();
             g.controllerAnchor = controllerAnchor;
             g.controller = controller;
+            g.stages = stages;
+            g.side = side;
         }
 
         static SessionConfig GetOrCreateConfig()

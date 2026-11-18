@@ -387,6 +387,15 @@ Tareas:
 
 ### F5. Etapas del brazo
 
+**Avance (rama `feat/zona-interactiva-f5-etapas`):** hechas las tareas 1 a 6 en código; falta validarlas en el visor. El código está en `Runtime/Arm/ArmStageController.cs` y `ArmStageMath.cs`.
+- **Espejo (etapa 1):** la mano sana se refleja respecto del plano medio del cuerpo fijado en la calibración. Se oculta la mano real afectada y se dibuja una copia reflejada de la sana. El SDK de Meta no permite mover sus manos a otra pose, por eso se dibuja una copia.
+- **Directo (etapa 2):** la mano afectada real. Es la única etapa que usa el seguimiento de cuerpo para el codo, porque describe el brazo real.
+- **Atenuado (etapa 3):** desde la pose al empezar la etapa, el brazo recorre el 70 % del movimiento real en posición y rotación. Los dedos se copian sin atenuar.
+- **Configuración:** el factor y los segundos de mezcla están en `SessionConfig`.
+- **Cambio de etapa:** el brazo se desliza 1 s a la nueva pose. Entre espejo y directo la mano cambia de lado a mitad del deslizamiento, porque una reflexión no se puede interpolar. Hay que ver en el visor si se nota.
+- **Decisión de la tarea 6:** en espejo, la flor la sostiene la mano virtual afectada, movida por el pellizco de la mano sana, y la mano sana no agarra. Propuesta por validar con el grupo.
+- **Pruebas:** pasan 4 pruebas EditMode y 1 PlayMode nuevas.
+
 **Tarjetas:** #9. **Depende de:** F2 y F3.
 
 Tareas:
