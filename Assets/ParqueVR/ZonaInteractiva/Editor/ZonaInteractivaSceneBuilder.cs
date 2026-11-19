@@ -34,6 +34,8 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
 
         // Paleta y luz copiadas de la zona segura (plan, sección 1). No se referencian sus archivos.
         static readonly Color Grass = Hex(0x99BA85);
+        // Avisos de los gestos: círculo azul oscuro (zona segura) y cuadrado verde claro (calibración lista).
+        static readonly Color SafeZoneBlue = Hex(0x3D5A80), ThumbUpGreen = Hex(0xA8D8A0);
         static readonly Color SunColor = Hex(0xFFEDD1);
         static readonly Color Fog = Hex(0xDBE8E6);
         static readonly Color AmbientSky = Hex(0xC7DEED), AmbientEquator = Hex(0xB3DBD1), AmbientGround = Hex(0x8C997F);
@@ -71,7 +73,8 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             calibrator.arm = arm;
             calibrator.orchestrator = orchestrator;
             foreach (var (side, hand) in new[] { (ArmSide.Left, rig.leftHand), (ArmSide.Right, rig.rightHand) })
-                calibrator.confirmGestures.Add(HoldGesture(armRig.transform, $"ThumbUp_{side}", hand, side, HandShape.ThumbUp, 1f));
+                calibrator.confirmGestures.Add(HoldGesture(armRig.transform, $"ThumbUp_{side}", hand, side, HandShape.ThumbUp, 1f,
+                    MatteMaterial("ZI_GestureThumbUp", ThumbUpGreen), square: true));
             BuildFlowers(orchestrator, arm, rig, stages);
             var stimuliRoot = new GameObject("Stimuli");
 
@@ -361,11 +364,13 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
                 bridge.pointers.Add(pointer);
 
                 var side = name == "Left" ? ArmSide.Left : ArmSide.Right;
-                bridge.gestures.Add(HoldGesture(go.transform, $"SafeZoneFist_{name}", hand, side, HandShape.Fist, 3f));
+                bridge.gestures.Add(HoldGesture(go.transform, $"SafeZoneFist_{name}", hand, side, HandShape.Fist, 3f,
+                    MatteMaterial("ZI_GestureSafeZone", SafeZoneBlue), square: false));
             }
         }
 
-        static HandHoldGesture HoldGesture(Transform parent, string name, OVRHand hand, ArmSide side, HandShape shape, float seconds)
+        static HandHoldGesture HoldGesture(Transform parent, string name, OVRHand hand, ArmSide side, HandShape shape, float seconds,
+            Material material, bool square)
         {
             var g = new GameObject(name).AddComponent<HandHoldGesture>();
             g.transform.SetParent(parent, false);
@@ -374,7 +379,8 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             g.side = side;
             g.shape = shape;
             g.holdSeconds = seconds;
-            g.ringMaterial = MatteMaterial("ZI_GestureRing", ParkPalette.Cream);
+            g.ringMaterial = material;
+            g.square = square;
             g.enabled = false; // lo activa quien lo usa, solo cuando corresponde
             return g;
         }
