@@ -47,10 +47,11 @@ namespace ParqueVR.ZonaInteractiva.Arm
             p = default;
             if (skeleton == null || !skeleton.IsInitialized || skeleton.Bones == null) return false;
             int found = 0;
+            var type = skeleton.GetSkeletonType();
             foreach (var bone in skeleton.Bones)
             {
                 if (bone?.Transform == null) continue;
-                string id = bone.Id.ToString();
+                string id = BoneName(type, bone.Id);
                 Vector3 pos = bone.Transform.position;
                 if (id.EndsWith("Wrist") || id.EndsWith("WristRoot")) { p.wrist = pos; found |= 1; }
                 else if (id.EndsWith("ThumbTip")) { p.thumb = pos; found |= 2; }
@@ -61,6 +62,13 @@ namespace ParqueVR.ZonaInteractiva.Arm
             }
             return found == 63;
         }
+
+        /// <summary>
+        /// Nombre del hueso según el tipo de esqueleto. No sirve <c>BoneId.ToString()</c>: en el SDK
+        /// los huesos de mano y de cuerpo comparten números, y el nombre que devuelve es otro.
+        /// </summary>
+        public static string BoneName(OVRSkeleton.SkeletonType type, OVRSkeleton.BoneId id) =>
+            OVRSkeleton.BoneLabelFromBoneId(type, id);
 
         /// <summary>La mano está frente al cuerpo, donde las cámaras del visor la ven bien.</summary>
         public static bool InFront(Vector3 head, Vector3 headForward, Vector3 point, float minForward, float maxDistance)

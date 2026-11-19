@@ -97,9 +97,10 @@ namespace ParqueVR.ZonaInteractiva.Flowers
             Transform indexTip = null, thumbTip = null;
             if (skeleton != null && skeleton.IsInitialized)
             {
+                var type = skeleton.GetSkeletonType();
                 foreach (var bone in skeleton.Bones)
                 {
-                    string id = bone.Id.ToString();
+                    string id = Arm.HandShapes.BoneName(type, bone.Id);
                     if (id.EndsWith("IndexTip")) indexTip = bone.Transform;
                     else if (id.EndsWith("ThumbTip")) thumbTip = bone.Transform;
                 }

@@ -63,6 +63,20 @@ namespace ParqueVR.ZonaInteractiva.Tests
         }
 
         [Test]
+        public void FingertipBonesAreFoundByName()
+        {
+            // En el SDK varios huesos comparten número: el nombre debe salir según el tipo de esqueleto.
+            var xr = OVRSkeleton.SkeletonType.XRHandRight;
+            StringAssert.EndsWith("Wrist", HandShapes.BoneName(xr, OVRSkeleton.BoneId.XRHand_Wrist));
+            StringAssert.EndsWith("ThumbTip", HandShapes.BoneName(xr, OVRSkeleton.BoneId.XRHand_ThumbTip));
+            StringAssert.EndsWith("IndexTip", HandShapes.BoneName(xr, OVRSkeleton.BoneId.XRHand_IndexTip));
+            StringAssert.EndsWith("MiddleTip", HandShapes.BoneName(xr, OVRSkeleton.BoneId.XRHand_MiddleTip));
+            StringAssert.EndsWith("RingTip", HandShapes.BoneName(xr, OVRSkeleton.BoneId.XRHand_RingTip));
+            StringAssert.EndsWith("LittleTip", HandShapes.BoneName(xr, OVRSkeleton.BoneId.XRHand_LittleTip));
+            StringAssert.EndsWith("PinkyTip", HandShapes.BoneName(OVRSkeleton.SkeletonType.HandLeft, OVRSkeleton.BoneId.Hand_PinkyTip));
+        }
+
+        [Test]
         public void SafeZoneFistOnlyWorksWithTheParkBuilt()
         {
             Assert.IsFalse(Bridge.GestureAllowed(new SessionStep(StepKind.Preparation), false), "En la calibración no.");
