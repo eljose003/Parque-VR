@@ -43,6 +43,8 @@ La zona segura original está en `Assets/SafeZone/Scenes/ZonaSegura_Parque.unity
 | + / − | Subir o bajar el nivel de estímulos | — |
 | H | Mostrar u ocultar el panel | — |
 
+El panel del PC muestra un resumen de estos atajos y de los gestos debajo del estado de la sesión.
+
 **Qué ve cada uno:** el paciente ve en el centro una frase simple según el momento (por ejemplo, «Toma las flores y déjalas en el canasto de su color»). La información completa (fase, tiempos, nivel) va solo en la pantalla del PC. En la zona segura la respiración empieza sola y el paciente solo ve Pausar y Terminar; en el PC, el terapeuta ve además el panel completo con los modos.
 
 **Gestos del paciente (con la mano sana, frente al cuerpo):** pulgar arriba 1 s da por hecha la calibración; puño 3 s, con el parque armado, pide la zona segura. Mientras se mantiene, crece sobre la mano un cuadrado verde claro (pulgar) o un círculo azul oscuro (puño). El panel del PC muestra la forma que reconoce en cada mano.

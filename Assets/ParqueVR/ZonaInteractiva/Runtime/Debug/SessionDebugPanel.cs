@@ -25,6 +25,15 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
 
         Text label;
         GameObject panel;
+
+        /// <summary>Ayuda fija del panel del PC: atajos de teclado, botones de los controles y gestos.</summary>
+        public const string Help =
+            "Teclado: N siguiente paso · Espacio pausa · Z zona segura · T terminar\n" +
+            "K calibrar con medidas por defecto · I / D brazo izq. / der.\n" +
+            "+ / − nivel de estímulos · H ocultar este panel\n" +
+            "Controles: A siguiente paso · X pausa · Y zona segura\n" +
+            "Gestos (mano sana): pulgar arriba 1 s = calibración lista\n" +
+            "puño 3 s = zona segura (solo con el parque armado)";
         bool showPanel;
 
         void Start()
@@ -137,7 +146,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             var p = calibrator.arm.profile;
             string side = p.side == ArmSide.Left ? "izquierdo" : "derecho";
             if (calibrator.Calibrating)
-                return $"\nBrazo {side}: extiende la mano y mantenla quieta ({calibrator.calibration.HeldFor:0.0} s)";
+                return $"\nBrazo {side}: calibrando ({calibrator.calibration.HeldFor:0.0} s quieto)";
             string source = calibrator.arm.UsingBodyTracking ? "seguimiento de cuerpo" : "codo estimado";
             return p.calibrated ? $"\nBrazo {side} · {p.upperArmLength + p.forearmLength:0.00} m · {source}" : $"\nBrazo {side} sin calibrar";
         }
@@ -177,8 +186,8 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
                 var rt = new GameObject("Frame", typeof(RectTransform)).GetComponent<RectTransform>();
                 rt.SetParent(panel.transform, false);
                 rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
-                rt.sizeDelta = new Vector2(900f, 400f);
-                rt.localScale = Vector3.one * 0.9f;
+                rt.sizeDelta = new Vector2(900f, 560f);
+                rt.localScale = Vector3.one * 0.6f;
                 rt.anchoredPosition = new Vector2(20f, -20f);
                 frame = rt;
             }
@@ -197,10 +206,44 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             label = new GameObject("Label").AddComponent<Text>();
             label.transform.SetParent(frame, false);
             label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = OnDesktop ? 40 : 34;
+            label.fontSize = 34;
             label.color = new Color(0.25f, 0.3f, 0.28f);
             label.alignment = TextAnchor.MiddleCenter;
+            // Si una línea crece (por ejemplo, el estado de las manos), la letra se achica en vez de salirse.
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 20;
+            label.resizeTextMaxSize = 34;
             Stretch(label.rectTransform);
+            if (!OnDesktop) return;
+
+            // En el PC, debajo del estado va la ayuda fija, con letra más chica.
+            label.rectTransform.anchorMin = new Vector2(0f, 0.42f);
+            label.rectTransform.offsetMin = new Vector2(16f, 0f);
+            label.rectTransform.offsetMax = new Vector2(-16f, -10f);
+
+            var line = new GameObject("Separator").AddComponent<Image>();
+            line.transform.SetParent(frame, false);
+            line.color = new Color(0.25f, 0.3f, 0.28f, 0.25f);
+            line.rectTransform.anchorMin = new Vector2(0f, 0.42f);
+            line.rectTransform.anchorMax = new Vector2(1f, 0.42f);
+            line.rectTransform.offsetMin = new Vector2(24f, -1f);
+            line.rectTransform.offsetMax = new Vector2(-24f, 1f);
+
+            var help = new GameObject("Help").AddComponent<Text>();
+            help.transform.SetParent(frame, false);
+            help.font = label.font;
+            help.text = Help;
+            help.fontSize = 24;
+            help.lineSpacing = 1.05f;
+            help.color = new Color(0.3f, 0.36f, 0.34f);
+            help.alignment = TextAnchor.MiddleLeft;
+            help.resizeTextForBestFit = true;
+            help.resizeTextMinSize = 16;
+            help.resizeTextMaxSize = 24;
+            Stretch(help.rectTransform);
+            help.rectTransform.anchorMax = new Vector2(1f, 0.42f);
+            help.rectTransform.offsetMin = new Vector2(24f, 10f);
+            help.rectTransform.offsetMax = new Vector2(-24f, -8f);
         }
 
         static void Stretch(RectTransform rt)
