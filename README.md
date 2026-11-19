@@ -92,7 +92,7 @@ Con el APK, la app corre dentro del Quest y no hay pantalla del terapeuta: el ca
 1. Windows 10 u 11 con una tarjeta gráfica dedicada de la lista de compatibles con Quest Link de Meta.
 2. Cable USB 3 de buena calidad, o Air Link por wifi de 5 GHz.
 3. App **Meta Quest Link** instalada, con sesión iniciada en la misma cuenta del Quest. En *Configuración → General*, marca Meta Quest Link como **entorno OpenXR activo**.
-4. En la misma app, en *Configuración → Beta*, activa **Funciones de tiempo de ejecución para desarrolladores** (*Developer Runtime Features*) y luego **Passthrough a través de Meta Quest Link** (*Passthrough over Meta Quest Link*). Sin esto, la sala real no llega al visor y la sesión parte en negro. Requiere el modo desarrollador en la cuenta del Quest.
+4. En la misma app, en *Configuración → Beta* (en algunas versiones, *Configuración → Desarrollador*), activa **Funciones de tiempo de ejecución para desarrolladores** (*Developer Runtime Features*). Recién entonces aparece debajo **Passthrough a través de Link** (*Passthrough over Meta Quest Link* o *Passthrough over Meta Horizon Link*, según la versión); actívalo también y reinicia la app de Link. Sin esto, la sala real no llega al visor y la sesión parte en negro. Requiere una cuenta de desarrollador con sesión iniciada tanto en la app del PC como en el visor.
 5. Unity 6000.6.2f1 con el módulo **Windows Build Support** (en Unity Hub → *Installs* → *Add modules*), solo para compilar el .exe.
 
 **Compilar el .exe** (una vez, o cada vez que cambie el proyecto): *Tools → Parque VR → Compilar para Windows con Quest Link (.exe)*, o desde la terminal con el editor cerrado:
