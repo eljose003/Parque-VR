@@ -122,6 +122,8 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
 
             var debug = new GameObject("Debug");
             debug.AddComponent<NoHeadsetPreview>();
+            var spectator = debug.AddComponent<DesktopSpectatorView>();
+            spectator.source = rig.centerEye;
             var panel = debug.AddComponent<SessionDebugPanel>();
             panel.orchestrator = orchestrator;
             panel.calibrator = calibrator;

@@ -36,6 +36,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             "K   calibrar sin medir\n" +
             "I / D   brazo izq. / der.\n" +
             "+ / −   nivel de estímulos\n" +
+            "V   vista amplia / ojo\n" +
             "B   brazo sano · H   ocultar panel";
 
         /// <summary>Ayuda fija del panel del PC, columna derecha: controles y gestos del paciente.</summary>

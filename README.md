@@ -42,6 +42,7 @@ La zona segura original está en `Assets/SafeZone/Scenes/ZonaSegura_Parque.unity
 | T | Terminar la experiencia desde la zona segura y volver a la sala real | — |
 | + / − | Subir o bajar el nivel de estímulos | — |
 | B | Mostrar u ocultar el antebrazo del lado sano | — |
+| V | En la pantalla del PC, alternar entre la vista amplia y la copia de un ojo del visor | — |
 | H | Mostrar u ocultar el panel | — |
 
 El panel del PC muestra un resumen de estos atajos y de los gestos debajo del estado de la sesión.
