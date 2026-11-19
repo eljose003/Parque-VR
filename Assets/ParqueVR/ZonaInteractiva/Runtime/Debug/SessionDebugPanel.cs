@@ -43,7 +43,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             HandleInput(orchestrator.Machine);
             // Dentro de la zona segura se oculta, para no tapar sus propias indicaciones.
             panel.SetActive(showPanel && visible && !orchestrator.Machine.InSafeZone);
-            if (visible) label.text = Describe(orchestrator.Snapshot) + DescribeArm();
+            if (visible) label.text = Describe(orchestrator.Snapshot) + DescribeArm() + DescribeHandsAndFlowers();
         }
 
         void HandleInput(SessionStateMachine m)
@@ -97,6 +97,31 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
                    $"Nivel de estímulos {s.level}{(s.stimuliActive ? " (activos)" : "")}";
         }
 
+        Flowers.FlowerCollection flowers;
+        int missed;
+
+        /// <summary>
+        /// Para probar en el visor: si el Quest sigue las manos o los controles (el brazo virtual y el
+        /// agarre necesitan las manos) y cuántas flores se recolectaron.
+        /// </summary>
+        string DescribeHandsAndFlowers()
+        {
+            if (flowers == null)
+            {
+                flowers = FindAnyObjectByType<Flowers.FlowerCollection>();
+                if (flowers != null) flowers.Missed += _ => missed++;
+            }
+            string hands;
+            var arm = calibrator != null ? calibrator.arm : null;
+            bool left = arm != null && arm.leftHand != null && arm.leftHand.IsTracked;
+            bool right = arm != null && arm.rightHand != null && arm.rightHand.IsTracked;
+            if (left || right) hands = $"Manos: {(left ? "izq. ✓" : "izq. —")} {(right ? "der. ✓" : "der. —")}";
+            else if (OVRInput.IsControllerConnected(OVRInput.Controller.Touch)) hands = "Manos: no se ven (suelta los controles)";
+            else hands = "Manos: sin seguimiento";
+            string f = flowers != null ? $"\nFlores: {flowers.CollectedCount} en su canasto, {missed} en otro" : "";
+            return "\n" + hands + f;
+        }
+
         string DescribeArm()
         {
             if (calibrator == null || calibrator.arm == null) return "";
@@ -143,8 +168,8 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
                 var rt = new GameObject("Frame", typeof(RectTransform)).GetComponent<RectTransform>();
                 rt.SetParent(panel.transform, false);
                 rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
-                rt.sizeDelta = new Vector2(760f, 260f);
-                rt.localScale = Vector3.one * 0.6f;
+                rt.sizeDelta = new Vector2(900f, 400f);
+                rt.localScale = Vector3.one * 0.9f;
                 rt.anchoredPosition = new Vector2(20f, -20f);
                 frame = rt;
             }
@@ -163,7 +188,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             label = new GameObject("Label").AddComponent<Text>();
             label.transform.SetParent(frame, false);
             label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 34;
+            label.fontSize = OnDesktop ? 40 : 34;
             label.color = new Color(0.25f, 0.3f, 0.28f);
             label.alignment = TextAnchor.MiddleCenter;
             Stretch(label.rectTransform);

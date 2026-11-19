@@ -1,45 +1,81 @@
 using ParqueVR.ZonaInteractiva.Arm;
+using ParqueVR.ZonaInteractiva.Flowers;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace ParqueVR.ZonaInteractiva.Session
 {
     /// <summary>
-    /// Instrucciones para el paciente: una sola frase simple, al centro de la vista, según el momento
-    /// de la sesión. Aparece con un fundido y se desvanece a los pocos segundos para no estorbar.
+    /// Instrucciones para el paciente: frases simples, al centro de la vista, según el momento de la
+    /// sesión. Al recolectar flores muestra los pasos uno tras otro y avisa si la flor quedó bien o en
+    /// un canasto de otro color. Aparece con un fundido y se desvanece para no estorbar.
     /// La información completa (fase, tiempos, nivel) va solo en la pantalla del PC.
     /// </summary>
     public class PatientInstructions : MonoBehaviour
     {
         public SessionOrchestrator orchestrator;
         public ArmCalibrator calibrator;
+        public FlowerCollection flowers;
         [Tooltip("Posición frente al paciente sentado (m): al centro, un poco bajo la línea de los ojos.")]
         public Vector3 position = new Vector3(0f, 1.0f, 1.5f);
+        [Tooltip("Segundos de cada paso cuando una instrucción tiene varios.")]
+        public float stepSeconds = 5f;
         public float showSeconds = 7f;
         public float fadeSeconds = 0.6f;
+        [Tooltip("Si pasa este tiempo sin dejar una flor, se repiten los pasos.")]
+        public float repeatAfterSeconds = 30f;
 
         public string Current { get; private set; } = "";
         public float Alpha => group != null ? group.alpha : 0f;
 
+        public const string Pinch = "Junta el pulgar y el índice\nsobre una flor para tomarla";
+        public const string Drop = "Llévala al canasto de su color\ny abre los dedos para soltarla";
+        public const string WellDone = "¡Muy bien!";
+        public const string WrongBasket = "Ese canasto es de otro color.\nBusca el del mismo color";
+
         CanvasGroup group;
         Text label;
+        string[] sequence = new string[0];
+        int index;
         float shownFor;
-        bool persistent;
+        string feedback;
+        float feedbackLeft;
+        float sinceLastDrop;
 
-        /// <summary>La frase para el paciente en cada momento. Vacía = no mostrar nada.</summary>
-        public static string Message(SessionStep step, bool calibrating, bool paused, bool inSafeZone)
+        /// <summary>La primera frase para el paciente en cada momento. Vacía = no mostrar nada.</summary>
+        public static string Message(SessionStep step, bool calibrating, bool paused, bool inSafeZone,
+            ArmSide affected = ArmSide.Left) => Steps(step, calibrating, paused, inSafeZone, affected)[0];
+
+        /// <summary>
+        /// Las frases para el paciente, en orden. Al recolectar flores son varios pasos cortos:
+        /// qué mano usar (según la etapa), cómo tomar la flor y cómo soltarla en el canasto.
+        /// </summary>
+        public static string[] Steps(SessionStep step, bool calibrating, bool paused, bool inSafeZone, ArmSide affected)
         {
-            if (inSafeZone) return "";
-            if (paused) return "En pausa";
+            if (inSafeZone) return new[] { "" };
+            if (paused) return new[] { "En pausa" };
             switch (step.kind)
             {
-                case StepKind.Preparation: return calibrating ? "Extiende tu mano hacia adelante\ny mantenla quieta" : "";
-                case StepKind.Entry: return "Mira cómo aparece el parque";
-                case StepKind.ActivePhase: return "Toma las flores y déjalas\nen el canasto de su color";
-                case StepKind.CalmPhase: return "Deja el brazo apoyado\ny mira a tu alrededor";
-                case StepKind.Closing: return "Muy bien. Volvemos a la sala";
-                case StepKind.Finished: return "Terminamos.\nPuedes quitarte el visor";
-                default: return "";
+                case StepKind.Preparation: return new[] { calibrating ? "Extiende tu mano hacia adelante\ny mantenla quieta" : "" };
+                case StepKind.Entry: return new[] { "Mira cómo aparece el parque" };
+                case StepKind.ActivePhase: return new[] { WhichHand(step.stage, affected), Pinch, Drop };
+                case StepKind.CalmPhase: return new[] { "Deja el brazo apoyado\ny mira a tu alrededor" };
+                case StepKind.Closing: return new[] { "Muy bien. Volvemos a la sala" };
+                case StepKind.Finished: return new[] { "Terminamos.\nPuedes quitarte el visor" };
+                default: return new[] { "" };
+            }
+        }
+
+        /// <summary>Qué mano mover para recoger flores en cada etapa.</summary>
+        public static string WhichHand(int stage, ArmSide affected)
+        {
+            string affectedName = affected == ArmSide.Left ? "izquierda" : "derecha";
+            string healthyName = affected == ArmSide.Left ? "derecha" : "izquierda";
+            switch (ArmStageMath.ModeForStage(stage))
+            {
+                case ArmStageMode.Mirror: return $"Mueve tu mano {healthyName}:\nla {affectedName} del parque te imita";
+                case ArmStageMode.Attenuated: return $"Usa tu mano {affectedName}.\nLa del parque se mueve un poco menos";
+                default: return $"Usa tu mano {affectedName}\npara tomar las flores";
             }
         }
 
@@ -47,24 +83,67 @@ namespace ParqueVR.ZonaInteractiva.Session
         static bool IsPersistent(SessionStep step, bool calibrating, bool paused) =>
             paused || (step.kind == StepKind.Preparation && calibrating) || step.kind == StepKind.Finished;
 
-        void Start() => Build();
+        void Start()
+        {
+            Build();
+            if (flowers == null) flowers = FindAnyObjectByType<FlowerCollection>();
+            if (flowers != null)
+            {
+                flowers.Collected += _ => ShowFeedback(WellDone, 2.5f);
+                flowers.Missed += _ => ShowFeedback(WrongBasket, 4f);
+            }
+        }
+
+        void ShowFeedback(string text, float seconds)
+        {
+            feedback = text;
+            feedbackLeft = seconds;
+            sinceLastDrop = 0f;
+        }
 
         void Update()
         {
             var m = orchestrator.Machine;
+            float dt = Time.unscaledDeltaTime;
             bool calibrating = calibrator != null && calibrator.Calibrating;
-            string text = Message(m.Step, calibrating, m.Paused, m.InSafeZone);
+            var affected = calibrator != null && calibrator.arm != null ? calibrator.arm.profile.side : ArmSide.Left;
+            var steps = Steps(m.Step, calibrating, m.Paused, m.InSafeZone, affected);
+            if (!SameSteps(steps, sequence))
+            {
+                sequence = steps;
+                index = 0;
+                shownFor = 0f;
+                feedbackLeft = 0f;
+                sinceLastDrop = 0f;
+            }
+
+            bool active = m.Step.kind == StepKind.ActivePhase && !m.Paused && !m.InSafeZone;
+            shownFor += dt;
+            sinceLastDrop += dt;
+            if (feedbackLeft > 0f) feedbackLeft = active ? feedbackLeft - dt : 0f;
+            if (index < sequence.Length - 1 && shownFor >= stepSeconds) { index++; shownFor = 0f; }
+            // Si pasa mucho rato sin dejar flores, se repiten los pasos desde el principio.
+            if (active && sinceLastDrop >= repeatAfterSeconds) { index = 0; shownFor = 0f; sinceLastDrop = 0f; }
+
+            bool showingFeedback = feedbackLeft > 0f;
+            string text = showingFeedback ? feedback : sequence[index];
             if (text != Current)
             {
                 Current = text;
                 label.text = text;
-                shownFor = 0f;
             }
-            persistent = IsPersistent(m.Step, calibrating, m.Paused);
-            shownFor += Time.unscaledDeltaTime;
 
-            bool visible = text.Length > 0 && (persistent || shownFor < showSeconds);
-            group.alpha = Mathf.MoveTowards(group.alpha, visible ? 1f : 0f, Time.unscaledDeltaTime / fadeSeconds);
+            bool persistent = IsPersistent(m.Step, calibrating, m.Paused);
+            bool visible = text.Length > 0 &&
+                (persistent || showingFeedback || index < sequence.Length - 1 || shownFor < showSeconds);
+            group.alpha = Mathf.MoveTowards(group.alpha, visible ? 1f : 0f, dt / fadeSeconds);
+        }
+
+        static bool SameSteps(string[] a, string[] b)
+        {
+            if (a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
+            return true;
         }
 
         void Build()
@@ -76,7 +155,7 @@ namespace ParqueVR.ZonaInteractiva.Session
             var canvas = go.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.worldCamera = Camera.main;
-            ((RectTransform)go.transform).sizeDelta = new Vector2(820f, 190f);
+            ((RectTransform)go.transform).sizeDelta = new Vector2(1100f, 240f);
             group = go.AddComponent<CanvasGroup>();
             group.alpha = 0f;
             group.interactable = group.blocksRaycasts = false;
@@ -89,7 +168,7 @@ namespace ParqueVR.ZonaInteractiva.Session
             label = new GameObject("Label").AddComponent<Text>();
             label.transform.SetParent(go.transform, false);
             label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 56;
+            label.fontSize = 62;
             label.lineSpacing = 1.1f;
             label.color = new Color(0.25f, 0.3f, 0.28f);
             label.alignment = TextAnchor.MiddleCenter;
