@@ -195,14 +195,17 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             collection.stemMaterial = MatteMaterial("ZI_FlowerStem", ParkPalette.Hex(0x7A9E75));
             collection.patientAnchor = GameObject.Find("PatientAnchor").transform;
             collection.surfaceHeight = top;
-            collection.arcDegrees = 70f;
-            collection.maxRadius = 0.42f; // las flores quedan delante de la fila de canastos
+            collection.arcDegrees = 90f;
+            collection.minSpacing = 0.10f; // 3 cm entre corolas: caben las 5 flores sin tocar los canastos
+            // Las flores quedan delante de la fila de canastos, sin cruzarse con ellos (basketClearance).
+            collection.minRadius = 0.25f;
+            collection.maxRadius = 0.40f;
             collection.arm = arm;
 
             var wicker = MatteMaterial("ZI_BasketWicker", ParkPalette.DeckSand);
             var ribbon = MatteMaterial("ZI_BasketRibbon", Color.white);
             (FlowerColor color, float angle, float radius)[] baskets =
-                { (FlowerColor.Amarillo, -32f, 0.55f), (FlowerColor.Lila, 0f, 0.55f), (FlowerColor.Azul, 32f, 0.55f) };
+                { (FlowerColor.Amarillo, -30f, 0.60f), (FlowerColor.Lila, 0f, 0.60f), (FlowerColor.Azul, 30f, 0.60f) };
             foreach (var (color, angle, radius) in baskets)
             {
                 Vector3 pos = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius + Vector3.up * top;

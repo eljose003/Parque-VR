@@ -24,8 +24,10 @@ namespace ParqueVR.ZonaInteractiva.Flowers
         /// Puntos para flores nuevas en un arco frente al paciente, dentro del alcance, separados
         /// entre sí y de las flores que ya están.
         /// </summary>
+        /// <param name="blocked">Centros de los canastos: ninguna flor queda a menos de <paramref name="blockedRadius"/>.</param>
         public static List<Vector3> SpawnPoints(Vector3 center, float yawDegrees, float minRadius, float maxRadius,
-            float arcDegrees, float minSpacing, int count, IList<Vector3> occupied, System.Random rng)
+            float arcDegrees, float minSpacing, int count, IList<Vector3> occupied, System.Random rng,
+            IList<Vector3> blocked = null, float blockedRadius = 0f)
         {
             var result = new List<Vector3>();
             Quaternion yaw = Quaternion.Euler(0f, yawDegrees, 0f);
@@ -35,6 +37,7 @@ namespace ParqueVR.ZonaInteractiva.Flowers
                 float radius = Mathf.Lerp(minRadius, maxRadius, (float)rng.NextDouble());
                 Vector3 p = center + yaw * (Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius);
                 if (TooClose(p, result, minSpacing) || (occupied != null && TooClose(p, occupied, minSpacing))) continue;
+                if (blocked != null && TooClose(p, blocked, blockedRadius)) continue; // no se cruza con un canasto
                 result.Add(p);
             }
             return result;

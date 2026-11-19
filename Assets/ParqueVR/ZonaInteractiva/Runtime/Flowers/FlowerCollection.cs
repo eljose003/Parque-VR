@@ -36,6 +36,9 @@ namespace ParqueVR.ZonaInteractiva.Flowers
         public int poolPerColor = 4;
 
         public List<Basket> baskets = new List<Basket>();
+        [Tooltip("Distancia mínima entre una flor y el centro de un canasto (m): radio del canasto, más la corola, más un margen. " +
+                 "Mayor que la zona de soltar, para que una flor nunca aparezca dentro de un canasto.")]
+        public float basketClearance = 0.19f;
 
         public bool Active { get; private set; }
         public bool Paused { get; private set; }
@@ -153,7 +156,8 @@ namespace ParqueVR.ZonaInteractiva.Flowers
 
             var occupied = pool.Where(f => f.State != FlowerState.Hidden).Select(f => f.Home).ToList();
             var points = FlowerRules.SpawnPoints(new Vector3(patient.x, surfaceHeight, patient.z), yaw, minRadius, max,
-                arcDegrees, minSpacing, missing, occupied, rng);
+                arcDegrees, minSpacing, missing, occupied, rng,
+                baskets.Where(b => b != null).Select(b => b.transform.position).ToList(), basketClearance);
 
             foreach (var p in points)
             {
