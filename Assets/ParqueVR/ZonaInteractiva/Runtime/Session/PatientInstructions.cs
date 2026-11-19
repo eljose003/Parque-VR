@@ -56,7 +56,7 @@ namespace ParqueVR.ZonaInteractiva.Session
             if (paused) return new[] { "En pausa" };
             switch (step.kind)
             {
-                case StepKind.Preparation: return new[] { calibrating ? "Extiende tu mano hacia adelante\ny mantenla quieta" : "" };
+                case StepKind.Preparation: return new[] { calibrating ? Calibration(affected) : "" };
                 case StepKind.Entry: return new[] { "Mira cómo aparece el parque" };
                 case StepKind.ActivePhase: return new[] { WhichHand(step.stage, affected), Pinch, Drop };
                 case StepKind.CalmPhase: return new[] { "Deja el brazo apoyado\ny mira a tu alrededor" };
@@ -65,6 +65,10 @@ namespace ParqueVR.ZonaInteractiva.Session
                 default: return new[] { "" };
             }
         }
+
+        /// <summary>La calibración mide la mano afectada: se nombra para que extienda la correcta.</summary>
+        public static string Calibration(ArmSide affected) =>
+            $"Extiende tu mano {(affected == ArmSide.Left ? "izquierda" : "derecha")}\nhacia adelante y mantenla quieta";
 
         /// <summary>Qué mano mover para recoger flores en cada etapa.</summary>
         public static string WhichHand(int stage, ArmSide affected)

@@ -33,6 +33,16 @@ namespace ParqueVR.ZonaInteractiva.Tests
         }
 
         [Test]
+        public void CalibrationNamesTheAffectedHand()
+        {
+            var prep = new SessionStep(StepKind.Preparation);
+            StringAssert.StartsWith("Extiende tu mano izquierda", PatientInstructions.Message(prep, true, false, false, ArmSide.Left));
+            StringAssert.StartsWith("Extiende tu mano derecha", PatientInstructions.Message(prep, true, false, false, ArmSide.Right));
+            foreach (var line in PatientInstructions.Calibration(ArmSide.Left).Split('\n'))
+                Assert.LessOrEqual(line.Length, 36, line);
+        }
+
+        [Test]
         public void MirrorStageAsksToMoveTheHealthyHand()
         {
             string text = PatientInstructions.WhichHand(1, ArmSide.Left);
