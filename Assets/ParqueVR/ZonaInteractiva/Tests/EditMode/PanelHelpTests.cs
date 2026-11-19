@@ -9,7 +9,7 @@ namespace ParqueVR.ZonaInteractiva.Tests
         [Test]
         public void HelpListsShortcutsButtonsAndGestures()
         {
-            foreach (var item in new[] { "N ", "Espacio", "Z ", "T ", "K ", "I / D", "+ / −", "B ", "H ",
+            foreach (var item in new[] { "N ", "Espacio", "Z ", "T ", "K ", "I / D", "+ / −", "B ", "V ", "H ",
                                          "A ", "X ", "Y ", "pulgar arriba 1 s", "puño 3 s" })
                 StringAssert.Contains(item, SessionDebugPanel.Help, item);
         }
