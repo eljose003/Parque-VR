@@ -46,14 +46,35 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
             new[] { Vector3.zero, new Vector3(0.025f, 0, 0.03f), new Vector3(0.04f, 0, 0.005f), new Vector3(0.03f, 0, -0.02f), new Vector3(0.01f, 0, -0.025f) },
             new[] { 0, 1, 2, 0, 2, 3, 0, 3, 4 });
 
-        /// <summary>Agrega las caras traseras para que se vea desde ambos lados.</summary>
+        /// <summary>
+        /// Agrega las caras traseras para que se vea desde ambos lados. Cada lado tiene sus propios
+        /// vértices: si los compartieran, sus normales opuestas se anularían y en algunas tarjetas
+        /// gráficas (Windows) la malla se vería negra.
+        /// </summary>
         static Mesh Build(string name, Vector3[] v, int[] t)
         {
+            // Normales del lado frontal: suma de las caras que tocan cada vértice.
+            var n = new Vector3[v.Length];
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                Vector3 face = Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]);
+                n[t[i]] += face; n[t[i + 1]] += face; n[t[i + 2]] += face;
+            }
+            for (int i = 0; i < n.Length; i++) n[i] = n[i].sqrMagnitude > 0f ? n[i].normalized : Vector3.up;
+
+            var verts = new List<Vector3>(v);
+            var normals = new List<Vector3>(n);
             var tris = new List<int>(t);
-            for (int i = 0; i < t.Length; i += 3) tris.AddRange(new[] { t[i], t[i + 2], t[i + 1] });
-            var m = new Mesh { name = name, vertices = v };
+            int offset = v.Length;
+            verts.AddRange(v);
+            foreach (var x in n) normals.Add(-x);
+            for (int i = 0; i < t.Length; i += 3)
+                tris.AddRange(new[] { offset + t[i], offset + t[i + 2], offset + t[i + 1] });
+
+            var m = new Mesh { name = name };
+            m.SetVertices(verts);
+            m.SetNormals(normals);
             m.SetTriangles(tris, 0);
-            m.RecalculateNormals();
             m.RecalculateBounds();
             return m;
         }

@@ -77,12 +77,33 @@ namespace ParqueVR.ZonaInteractiva.Flowers
             return Finish(name, v, t);
         }
 
+        /// <summary>
+        /// Cada triángulo recibe sus propios vértices y la normal de su cara. Así las caras dobles
+        /// (interior del canasto, pétalos, símbolos) no comparten vértices con normales opuestas, que
+        /// al promediarse daban cero y en algunas tarjetas gráficas (Windows) se veían negras.
+        /// </summary>
         static Mesh Finish(string name, List<Vector3> v, List<int> t)
         {
+            var verts = new List<Vector3>(t.Count);
+            var normals = new List<Vector3>(t.Count);
+            var tris = new List<int>(t.Count);
+            for (int i = 0; i < t.Count; i += 3)
+            {
+                Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
+                Vector3 n = Vector3.Cross(b - a, c - a);
+                if (n.sqrMagnitude < 1e-14f) continue; // triángulo degenerado
+                n.Normalize();
+                foreach (var p in new[] { a, b, c })
+                {
+                    tris.Add(verts.Count);
+                    verts.Add(p);
+                    normals.Add(n);
+                }
+            }
             var m = new Mesh { name = name };
-            m.SetVertices(v);
-            m.SetTriangles(t, 0);
-            m.RecalculateNormals();
+            m.SetVertices(verts);
+            m.SetNormals(normals);
+            m.SetTriangles(tris, 0);
             m.RecalculateBounds();
             return m;
         }
