@@ -7,14 +7,20 @@ using UnityEngine;
 namespace ParqueVR.Core.EditorTools
 {
     /// <summary>
-    /// Compila el APK para el Quest con las escenas activas de Build Settings.
+    /// Compila la app con las escenas activas de Build Settings:
+    /// - APK para el Quest (la app corre dentro del visor, sin pantalla del terapeuta).
+    /// - .exe para Windows con Quest Link: el visor muestra el parque y el monitor del PC muestra el
+    ///   panel completo del terapeuta. Requiere el módulo «Windows Build Support» de Unity.
     /// Desde la terminal:
     ///   Unity -batchmode -quit -projectPath . -buildTarget Android
     ///         -executeMethod ParqueVR.Core.EditorTools.ParqueVRBuild.BuildAndroidFromCommandLine
+    ///   Unity -batchmode -quit -projectPath . -buildTarget Win64
+    ///         -executeMethod ParqueVR.Core.EditorTools.ParqueVRBuild.BuildWindowsFromCommandLine
     /// </summary>
     public static class ParqueVRBuild
     {
         const string OutputPath = "Builds/Android/ParqueVR.apk";
+        const string WindowsOutputPath = "Builds/Windows/ParqueVR.exe";
 
         const string ZonaInteractivaScene = "Assets/ParqueVR/Scenes/ZonaInteractiva_Modo1.unity";
 
@@ -29,14 +35,27 @@ namespace ParqueVR.Core.EditorTools
         public static void BuildAndroidZonaInteractiva() =>
             Build(ZonaInteractivaScene, "Builds/Android/ParqueVR_ZonaInteractiva.apk");
 
+        [MenuItem("Tools/Parque VR/Compilar para Windows con Quest Link (.exe)")]
+        public static void BuildWindows() =>
+            Build(null, WindowsOutputPath, BuildTarget.StandaloneWindows64, BuildTargetGroup.Standalone);
+
+        public static void BuildWindowsFromCommandLine()
+        {
+            try { BuildWindows(); }
+            catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
+        }
+
         public static void BuildAndroidZonaInteractivaFromCommandLine()
         {
             try { BuildAndroidZonaInteractiva(); }
             catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
 
-        static void Build(string firstScene, string outputPath)
+        static void Build(string firstScene, string outputPath,
+            BuildTarget target = BuildTarget.Android, BuildTargetGroup group = BuildTargetGroup.Android)
         {
+            if (!BuildPipeline.IsBuildTargetSupported(group, target))
+                throw new Exception($"Falta instalar el módulo de Unity para compilar a {target} (Unity Hub → Installs → Add modules).");
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToList();
             if (firstScene != null)
             {
@@ -49,16 +68,16 @@ namespace ParqueVR.Core.EditorTools
             {
                 scenes = scenes.ToArray(),
                 locationPathName = outputPath,
-                target = BuildTarget.Android,
-                targetGroup = BuildTargetGroup.Android,
+                target = target,
+                targetGroup = group,
                 options = BuildOptions.Development,
             };
 
             BuildReport report = BuildPipeline.BuildPlayer(options);
-            Debug.Log($"[Parque VR] Build {report.summary.result}: {report.summary.totalErrors} errores, " +
+            Debug.Log($"[Parque VR] Build {target} {report.summary.result}: {report.summary.totalErrors} errores, " +
                       $"{report.summary.totalSize / (1024 * 1024)} MB, {report.summary.totalTime}.");
             if (report.summary.result != BuildResult.Succeeded)
-                throw new Exception("La compilación para Android falló.");
+                throw new Exception($"La compilación para {target} falló.");
         }
 
         public static void BuildAndroidFromCommandLine()
