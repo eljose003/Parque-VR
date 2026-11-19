@@ -30,7 +30,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
         public const string Help =
             "Teclado: N siguiente paso · Espacio pausa · Z zona segura · T terminar\n" +
             "K calibrar con medidas por defecto · I / D brazo izq. / der.\n" +
-            "+ / − nivel de estímulos · H ocultar este panel\n" +
+            "+ / − nivel de estímulos · B brazo sano · H ocultar este panel\n" +
             "Controles: A siguiente paso · X pausa · Y zona segura\n" +
             "Gestos (mano sana): pulgar arriba 1 s = calibración lista\n" +
             "puño 3 s = zona segura (solo con el parque armado)";
@@ -72,6 +72,11 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
                 if (kb.equalsKey.wasPressedThisFrame || kb.numpadPlusKey.wasPressedThisFrame) levelDelta = 1;
                 if (kb.minusKey.wasPressedThisFrame || kb.numpadMinusKey.wasPressedThisFrame) levelDelta = -1;
                 if (kb.hKey.wasPressedThisFrame) visible = !visible;
+                if (kb.bKey.wasPressedThisFrame)
+                {
+                    var healthy = FindAnyObjectByType<HealthyArm>();
+                    if (healthy != null) healthy.show = !healthy.show;
+                }
                 endFromSafeZone |= kb.tKey.wasPressedThisFrame;
                 if (calibrator != null)
                 {
