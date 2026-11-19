@@ -115,13 +115,20 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             var arm = calibrator != null ? calibrator.arm : null;
             bool left = arm != null && arm.leftHand != null && arm.leftHand.IsTracked;
             bool right = arm != null && arm.rightHand != null && arm.rightHand.IsTracked;
-            if (left || right) hands = $"Manos: {(left ? "izq. ✓" : "izq. —")} {(right ? "der. ✓" : "der. —")}";
+            if (left || right) hands = $"Manos: izq. {Shape(arm.leftHand, left)} · der. {Shape(arm.rightHand, right)}";
             else if (OVRInput.IsControllerConnected(OVRInput.Controller.Touch)) hands = "Manos: no se ven (suelta los controles)";
             else hands = "Manos: sin seguimiento";
             string f = flowers != null ? $"\nFlores: {flowers.CollectedCount} en su canasto, {missed} en otro" : "";
             var bridge = FindAnyObjectByType<SafeZoneBridge.SafeZoneBridge>();
             string safe = bridge != null && bridge.LastRequest.Length > 0 ? $"\nZona segura pedida por: {bridge.LastRequest}" : "";
             return "\n" + hands + f + safe;
+        }
+
+        // Forma de la mano (abierta, puño, pulgar arriba) para revisar los gestos en el visor.
+        static string Shape(OVRHand hand, bool tracked)
+        {
+            if (!tracked) return "no se ve";
+            return HandShapes.TryRead(hand.GetComponent<OVRSkeleton>(), out var p) ? HandShapes.Name(HandShapes.Classify(p, Vector3.up)) : "✓";
         }
 
         string DescribeArm()

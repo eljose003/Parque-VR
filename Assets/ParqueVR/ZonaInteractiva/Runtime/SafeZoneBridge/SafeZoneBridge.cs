@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using ParqueVR.ZonaInteractiva.Arm;
 using ParqueVR.ZonaInteractiva.Session;
 using ParqueVR.ZonaInteractiva.Transition;
 using ParqueVR.ZonaSegura;
@@ -32,7 +33,9 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
         public List<GameObject> hideInSafeZone = new List<GameObject>();
         [Tooltip("Punteros de manos para los botones de la zona segura; solo se encienden ahí.")]
         public List<MetaDwellPointer> pointers = new List<MetaDwellPointer>();
-        public List<SafeZoneGesture> gestures = new List<SafeZoneGesture>();
+        [Tooltip("Puño mantenido 3 s, uno por mano. Solo cuenta el de la mano sana.")]
+        public List<HandHoldGesture> gestures = new List<HandHoldGesture>();
+        public VirtualArm arm;
 
         [Header("Tiempos (s)")]
         public float audioFadeSeconds = 3f;
@@ -68,7 +71,7 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
         }
 
         /// <summary>
-        /// El gesto (mano abierta frente a la cara) solo vale con el parque armado y la sesión
+        /// El gesto (puño de la mano sana) solo vale con el parque armado y la sesión
         /// corriendo. En la preparación se parece demasiado a la calibración, que pide extender la
         /// mano hacia adelante, y en la entrada o el cierre no hay actividad de la que tomar un respiro.
         /// </summary>
@@ -79,10 +82,15 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
         {
             var m = orchestrator.Machine;
             bool allowed = Ready && !Busy && !InSafeZone && m.Started && GestureAllowed(m.Step, m.Paused);
-            foreach (var g in gestures) if (g != null && g.enabled != allowed) g.enabled = allowed;
+            foreach (var g in gestures)
+            {
+                // La mano afectada puede cerrarse sola (rigidez): solo cuenta el puño de la mano sana.
+                bool on = allowed && (arm == null || g.side != arm.profile.side);
+                if (g != null && g.enabled != on) g.enabled = on;
+            }
         }
 
-        void OnGesture(SafeZoneGesture gesture) => RequestEnter(gesture.name.EndsWith("Left") ? "gesto de la mano izquierda" : "gesto de la mano derecha");
+        void OnGesture(HandHoldGesture gesture) => RequestEnter(gesture.side == ArmSide.Left ? "puño de la mano izquierda" : "puño de la mano derecha");
 
         /// <summary>Gesto, terapeuta o panel de pruebas: lleva al paciente a la zona segura.</summary>
         public void RequestEnter(string by = "terapeuta")

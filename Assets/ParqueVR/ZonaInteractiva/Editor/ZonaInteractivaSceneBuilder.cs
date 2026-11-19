@@ -70,6 +70,8 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             var calibrator = armRig.AddComponent<ArmCalibrator>();
             calibrator.arm = arm;
             calibrator.orchestrator = orchestrator;
+            foreach (var (side, hand) in new[] { (ArmSide.Left, rig.leftHand), (ArmSide.Right, rig.rightHand) })
+                calibrator.confirmGestures.Add(HoldGesture(armRig.transform, $"ThumbUp_{side}", hand, side, HandShape.ThumbUp, 1f));
             BuildFlowers(orchestrator, arm, rig, stages);
             var stimuliRoot = new GameObject("Stimuli");
 
@@ -107,7 +109,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             reveal.maxRadius = 115f; // hasta los cerros del horizonte
             reveal.skyDome = SkyDome(environment.transform);
 
-            BuildSafeZoneBridge(orchestrator, rig, reveal, environment, stimuliRoot);
+            BuildSafeZoneBridge(orchestrator, rig, reveal, environment, stimuliRoot, arm);
 
             var debug = new GameObject("Debug");
             debug.AddComponent<NoHeadsetPreview>();
@@ -321,7 +323,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
         /// el terapeuta y vuelve al mismo punto de la sesión, con fundidos crema.
         /// </summary>
         static void BuildSafeZoneBridge(SessionOrchestrator orchestrator, MetaRigBuilder.Rig rig, ParkReveal reveal,
-            GameObject environment, GameObject stimuli)
+            GameObject environment, GameObject stimuli, VirtualArm arm)
         {
             var go = new GameObject("SafeZoneBridge");
             var fader = go.AddComponent<CreamFader>();
@@ -333,6 +335,7 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             bridge.rigCamera = rig.centerEye;
             bridge.fader = fader;
             bridge.reveal = reveal;
+            bridge.arm = arm;
             bridge.hideInSafeZone.Add(environment);
             bridge.hideInSafeZone.Add(GameObject.Find("Interactive"));
             bridge.hideInSafeZone.Add(stimuli);
@@ -357,12 +360,23 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
                 pointer.enabled = false; // solo en la zona segura
                 bridge.pointers.Add(pointer);
 
-                var gesture = new GameObject($"SafeZoneGesture_{name}").AddComponent<SafeZoneGesture>();
-                gesture.transform.SetParent(go.transform, false);
-                gesture.hand = hand;
-                gesture.ringMaterial = MatteMaterial("ZI_GestureRing", ParkPalette.Cream);
-                bridge.gestures.Add(gesture);
+                var side = name == "Left" ? ArmSide.Left : ArmSide.Right;
+                bridge.gestures.Add(HoldGesture(go.transform, $"SafeZoneFist_{name}", hand, side, HandShape.Fist, 3f));
             }
+        }
+
+        static HandHoldGesture HoldGesture(Transform parent, string name, OVRHand hand, ArmSide side, HandShape shape, float seconds)
+        {
+            var g = new GameObject(name).AddComponent<HandHoldGesture>();
+            g.transform.SetParent(parent, false);
+            g.hand = hand;
+            g.skeleton = hand.GetComponent<OVRSkeleton>();
+            g.side = side;
+            g.shape = shape;
+            g.holdSeconds = seconds;
+            g.ringMaterial = MatteMaterial("ZI_GestureRing", ParkPalette.Cream);
+            g.enabled = false; // lo activa quien lo usa, solo cuando corresponde
+            return g;
         }
 
         static SessionConfig GetOrCreateConfig()

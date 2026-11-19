@@ -38,8 +38,10 @@ namespace ParqueVR.ZonaInteractiva.Tests
             var prep = new SessionStep(StepKind.Preparation);
             StringAssert.StartsWith("Extiende tu mano izquierda", PatientInstructions.Message(prep, true, false, false, ArmSide.Left));
             StringAssert.StartsWith("Extiende tu mano derecha", PatientInstructions.Message(prep, true, false, false, ArmSide.Right));
-            foreach (var line in PatientInstructions.Calibration(ArmSide.Left).Split('\n'))
+            foreach (var line in (PatientInstructions.Calibration(ArmSide.Left) + "\n" + PatientInstructions.ThumbUp(ArmSide.Left)).Split('\n'))
                 Assert.LessOrEqual(line.Length, 36, line);
+            var steps = PatientInstructions.Steps(prep, true, false, false, ArmSide.Left);
+            StringAssert.Contains("pulgar de la mano derecha", steps[1], "El pulgar arriba se hace con la mano sana.");
         }
 
         [Test]
