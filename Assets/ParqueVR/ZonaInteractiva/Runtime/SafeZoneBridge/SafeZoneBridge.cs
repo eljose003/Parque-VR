@@ -179,17 +179,14 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             while (unload != null && !unload.isDone) yield return null;
             SceneManager.SetActiveScene(gameObject.scene);
             foreach (var go in hideInSafeZone) if (go != null) go.SetActive(true);
-            if (reveal != null)
-            {
-                reveal.enabled = true;
-                // Al terminar la experiencia, el parque se oculta de una vez bajo el crema: queda la sala.
-                if (endRequested) reveal.SetProgress(0f, 10f);
-            }
+            if (reveal != null) reveal.enabled = true;
             yield return Preload();
 
             InSafeZone = false;
             var m = orchestrator.Machine;
-            if (endRequested) m.FinishFromSafeZone(); // directo a la sala real, sin pasar por el parque
+            // Terminar: tras el crema se ve el parque y el cierre lo desarma de a poco hasta la sala real,
+            // como la entrada pero al revés.
+            if (endRequested) m.EndFromSafeZone();
             else m.ExitSafeZone(); // misma fase, escalera un nivel abajo y unos segundos de calma
 
             AudioListener.volume = 0f;

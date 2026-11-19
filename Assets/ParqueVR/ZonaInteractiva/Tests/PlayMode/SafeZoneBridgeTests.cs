@@ -20,7 +20,7 @@ namespace ParqueVR.ZonaInteractiva.Tests
         }
 
         [UnityTest]
-        public IEnumerator FinishInTheSafeZoneEndsInTheRealRoom()
+        public IEnumerator FinishInTheSafeZoneClosesTheParkGradually()
         {
             LogAssert.ignoreFailingMessages = true;
             yield return SceneManager.LoadSceneAsync("Inicio", LoadSceneMode.Single);
@@ -40,12 +40,21 @@ namespace ParqueVR.ZonaInteractiva.Tests
             finish.onClick.Invoke();
             yield return WaitUntil(() => !bridge.InSafeZone && !bridge.Busy, 20f);
 
-            Assert.IsTrue(m.Finished, "La experiencia termina, sin volver al parque.");
+            Assert.AreEqual(StepKind.Closing, m.Step.kind, "Terminar lleva al cierre, que desarma el parque de a poco.");
             var reveal = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Transition.ParkReveal>();
+            var planter = GameObject.Find("Interactive").transform.Find("Planter");
+            Assert.Greater(reveal.Progress, 0.8f, "Tras el crema se ve el parque, no la sala de golpe.");
+            Assert.Greater(reveal.ItemVisibility(planter), 0.8f, "La jardinera sigue a la vista al empezar el cierre.");
+
+            // Al saltar al final, el parque igual se desarma en unos segundos y no de golpe.
+            m.SkipStep();
+            Assert.IsTrue(m.Finished);
+            yield return null;
+            Assert.Greater(reveal.Progress, 0.5f, "El salto no oculta el parque en un cuadro.");
+            yield return WaitUntil(() => reveal.Progress <= 0f && reveal.ItemVisibility(planter) <= 1e-3f, 10f);
             Assert.IsTrue(reveal.ShowingRoom, "Queda la sala real.");
             Assert.IsFalse(reveal.passthrough.hidden, "El passthrough está encendido.");
             Assert.AreEqual(0f, bridge.rigCamera.backgroundColor.a, "Fondo transparente para ver la sala.");
-            Assert.AreEqual(0f, reveal.ItemVisibility(GameObject.Find("Interactive").transform.Find("Planter")), 1e-3f, "El parque no se ve.");
         }
 
         [UnityTest]

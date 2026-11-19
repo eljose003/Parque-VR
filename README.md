@@ -44,7 +44,7 @@ La zona segura original está en `Assets/SafeZone/Scenes/ZonaSegura_Parque.unity
 
 **Qué ve cada uno:** el paciente ve en el centro una frase simple según el momento (por ejemplo, «Toma las flores y déjalas en el canasto de su color»). La información completa (fase, tiempos, nivel) va solo en la pantalla del PC. En la zona segura la respiración empieza sola y el paciente solo ve Pausar y Terminar; en el PC, el terapeuta ve además el panel completo con los modos.
 
-**Cómo termina la experiencia:** al final de la zona interactiva, el cierre encoge el parque hacia el paciente y vuelve la sala real (passthrough). En la zona segura, si la respiración termina sola se vuelve al parque y la sesión sigue; si el paciente pulsa **Terminar** (o se usa la tecla F de la zona segura o la T del panel), la experiencia termina y se vuelve directo a la sala real.
+**Cómo termina la experiencia:** al final de la zona interactiva, el cierre encoge el parque hacia el paciente y vuelve la sala real (passthrough). En la zona segura, si la respiración termina sola se vuelve al parque y la sesión sigue; si el paciente pulsa **Terminar** (o se usa la tecla F de la zona segura o la T del panel), tras el fundido crema se ve el parque y el cierre lo desarma de a poco hasta la sala real, como la entrada pero al revés.
 
 ## Herramientas (menú *Tools → Parque VR*)
 

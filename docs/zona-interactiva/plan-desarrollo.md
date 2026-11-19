@@ -500,7 +500,7 @@ Tareas comunes:
   - Se limpia lo que la zona segura agregó a la cámara y se restaura la pose del rig.
   - La zona segura se recarga apagada para la próxima vez.
   - La sesión sigue en la misma fase, con la escalera un nivel más abajo y 5 s de calma.
-  - Si el paciente pulsa Terminar (o el terapeuta usa F o T), la experiencia termina: tras el crema queda la sala real por passthrough, sin pasar por el parque. Solo el fin natural de la respiración devuelve al parque.
+  - Si el paciente pulsa Terminar (o el terapeuta usa F o T), la experiencia termina: tras el crema se ve el parque y el cierre (45 s) lo desarma de a poco, de lejos hacia cerca, hasta la sala real por passthrough. Solo el fin natural de la respiración devuelve a la fase en curso.
 - **Brazo visible:** el antebrazo se dibuja por encima de los fundidos (#21). La mano del SDK de Meta queda tapada durante el fundido.
 - **Pruebas:** pasan 2 pruebas EditMode y 1 PlayMode nuevas; esta última recorre la ida y vuelta completa a la zona segura.
 
