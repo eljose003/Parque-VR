@@ -130,7 +130,20 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             string f = flowers != null ? $"\nFlores: {flowers.CollectedCount} en su canasto, {missed} en otro" : "";
             var bridge = FindAnyObjectByType<SafeZoneBridge.SafeZoneBridge>();
             string safe = bridge != null && bridge.LastRequest.Length > 0 ? $"\nZona segura pedida por: {bridge.LastRequest}" : "";
-            return "\n" + hands + f + safe;
+            return "\n" + hands + f + safe + "\n" + DescribePassthrough();
+        }
+
+        /// <summary>
+        /// Estado de la sala real (passthrough). Con Quest Link depende de la app Meta Quest Link del PC,
+        /// así que se muestra para saber si el negro viene de ahí.
+        /// </summary>
+        static string DescribePassthrough()
+        {
+            if (OVRManager.IsInsightPassthroughInitialized()) return "Sala real: activa";
+            if (OVRManager.IsInsightPassthroughInitPending()) return "Sala real: iniciando…";
+            if (OVRManager.HasInsightPassthroughInitFailed())
+                return "Sala real: falló al iniciar (con Link: activar el passthrough en Meta Quest Link → Beta)";
+            return OVRManager.IsInsightPassthroughSupported() ? "Sala real: apagada" : "Sala real: no disponible en este equipo";
         }
 
         // Forma de la mano (abierta, puño, pulgar arriba) para revisar los gestos en el visor.
