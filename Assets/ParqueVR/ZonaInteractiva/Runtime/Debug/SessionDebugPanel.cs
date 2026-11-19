@@ -26,14 +26,34 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
         Text label;
         GameObject panel;
 
-        /// <summary>Ayuda fija del panel del PC: atajos de teclado, botones de los controles y gestos.</summary>
-        public const string Help =
-            "Teclado: N siguiente paso · Espacio pausa · Z zona segura · T terminar\n" +
-            "K calibrar con medidas por defecto · I / D brazo izq. / der.\n" +
-            "+ / − nivel de estímulos · B brazo sano · H ocultar este panel\n" +
-            "Controles: A siguiente paso · X pausa · Y zona segura\n" +
-            "Gestos (mano sana): pulgar arriba 1 s = calibración lista\n" +
-            "puño 3 s = zona segura (solo con el parque armado)";
+        /// <summary>Ayuda fija del panel del PC, columna izquierda: atajos de teclado.</summary>
+        public const string HelpKeys =
+            "<b>Teclado</b>\n" +
+            "N   siguiente paso\n" +
+            "Espacio   pausa\n" +
+            "Z   zona segura\n" +
+            "T   terminar\n" +
+            "K   calibrar sin medir\n" +
+            "I / D   brazo izq. / der.\n" +
+            "+ / −   nivel de estímulos\n" +
+            "B   brazo sano · H   ocultar panel";
+
+        /// <summary>Ayuda fija del panel del PC, columna derecha: controles y gestos del paciente.</summary>
+        public const string HelpOthers =
+            "<b>Controles</b>\n" +
+            "A   siguiente paso\n" +
+            "X   pausa\n" +
+            "Y   zona segura\n" +
+            "\n" +
+            "<b>Gestos (mano sana)</b>\n" +
+            "pulgar arriba 1 s   calibración lista\n" +
+            "puño 3 s   zona segura\n" +
+            "(solo con el parque armado)";
+
+        /// <summary>Parte del alto del panel que ocupa la ayuda (abajo); el resto es el estado.</summary>
+        const float HelpSplit = 0.5f;
+
+        public const string Help = HelpKeys + "\n" + HelpOthers;
         bool showPanel;
 
         void Start()
@@ -142,13 +162,18 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
         /// Estado de la sala real (passthrough). Con Quest Link depende de la app Meta Quest Link del PC,
         /// así que se muestra para saber si el negro viene de ahí.
         /// </summary>
+        static bool? passthroughSupported;
+
         static string DescribePassthrough()
         {
+            // Sin visor el SDK no está iniciado y preguntar por el passthrough deja un error en el registro.
+            if (!OVRNodeStateProperties.IsHmdPresent()) return "Sala real: sin visor";
             if (OVRManager.IsInsightPassthroughInitialized()) return "Sala real: activa";
             if (OVRManager.IsInsightPassthroughInitPending()) return "Sala real: iniciando…";
             if (OVRManager.HasInsightPassthroughInitFailed())
-                return "Sala real: falló al iniciar (con Link: activar el passthrough en Meta Quest Link → Beta)";
-            return OVRManager.IsInsightPassthroughSupported() ? "Sala real: apagada" : "Sala real: no disponible en este equipo";
+                return "Sala real: falló al iniciar (con Link: activar el passthrough en la app Link → Beta)";
+            passthroughSupported ??= OVRManager.IsInsightPassthroughSupported(); // se pregunta una sola vez
+            return passthroughSupported.Value ? "Sala real: apagada" : "Sala real: no disponible en este equipo";
         }
 
         // Forma de la mano (abierta, puño, pulgar arriba) para revisar los gestos en el visor.
@@ -204,7 +229,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
                 var rt = new GameObject("Frame", typeof(RectTransform)).GetComponent<RectTransform>();
                 rt.SetParent(panel.transform, false);
                 rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
-                rt.sizeDelta = new Vector2(900f, 560f);
+                rt.sizeDelta = new Vector2(900f, 640f);
                 rt.localScale = Vector3.one * 0.6f;
                 rt.anchoredPosition = new Vector2(20f, -20f);
                 frame = rt;
@@ -235,33 +260,43 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             if (!OnDesktop) return;
 
             // En el PC, debajo del estado va la ayuda fija, con letra más chica.
-            label.rectTransform.anchorMin = new Vector2(0f, 0.42f);
+            label.rectTransform.anchorMin = new Vector2(0f, HelpSplit);
             label.rectTransform.offsetMin = new Vector2(16f, 0f);
             label.rectTransform.offsetMax = new Vector2(-16f, -10f);
 
             var line = new GameObject("Separator").AddComponent<Image>();
             line.transform.SetParent(frame, false);
             line.color = new Color(0.25f, 0.3f, 0.28f, 0.25f);
-            line.rectTransform.anchorMin = new Vector2(0f, 0.42f);
-            line.rectTransform.anchorMax = new Vector2(1f, 0.42f);
+            line.rectTransform.anchorMin = new Vector2(0f, HelpSplit);
+            line.rectTransform.anchorMax = new Vector2(1f, HelpSplit);
             line.rectTransform.offsetMin = new Vector2(24f, -1f);
             line.rectTransform.offsetMax = new Vector2(-24f, 1f);
 
-            var help = new GameObject("Help").AddComponent<Text>();
+            // Dos columnas alineadas arriba: teclado a la izquierda; controles y gestos a la derecha.
+            HelpColumn(frame, "HelpKeys", HelpKeys, 0f, 0.5f);
+            HelpColumn(frame, "HelpOthers", HelpOthers, 0.5f, 1f);
+        }
+
+        void HelpColumn(Transform frame, string name, string text, float xMin, float xMax)
+        {
+            var help = new GameObject(name).AddComponent<Text>();
             help.transform.SetParent(frame, false);
             help.font = label.font;
-            help.text = Help;
-            help.fontSize = 24;
+            help.text = text;
+            help.supportRichText = true;
+            help.fontSize = 22;
             help.lineSpacing = 1.05f;
             help.color = new Color(0.3f, 0.36f, 0.34f);
-            help.alignment = TextAnchor.MiddleLeft;
+            help.alignment = TextAnchor.UpperLeft;
+            help.horizontalOverflow = HorizontalWrapMode.Wrap;
             help.resizeTextForBestFit = true;
-            help.resizeTextMinSize = 16;
-            help.resizeTextMaxSize = 24;
-            Stretch(help.rectTransform);
-            help.rectTransform.anchorMax = new Vector2(1f, 0.42f);
-            help.rectTransform.offsetMin = new Vector2(24f, 10f);
-            help.rectTransform.offsetMax = new Vector2(-24f, -8f);
+            help.resizeTextMinSize = 14;
+            help.resizeTextMaxSize = 22;
+            var rt = help.rectTransform;
+            rt.anchorMin = new Vector2(xMin, 0f);
+            rt.anchorMax = new Vector2(xMax, HelpSplit);
+            rt.offsetMin = new Vector2(24f, 12f);
+            rt.offsetMax = new Vector2(-8f, -12f);
         }
 
         static void Stretch(RectTransform rt)
