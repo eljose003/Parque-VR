@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using ParqueVR.ZonaInteractiva.Arm;
 using ParqueVR.ZonaInteractiva.Session;
 using ParqueVR.ZonaInteractiva.Transition;
 using ParqueVR.ZonaSegura;
@@ -32,7 +33,9 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
         public List<GameObject> hideInSafeZone = new List<GameObject>();
         [Tooltip("Punteros de manos para los botones de la zona segura; solo se encienden ahí.")]
         public List<MetaDwellPointer> pointers = new List<MetaDwellPointer>();
-        public List<SafeZoneGesture> gestures = new List<SafeZoneGesture>();
+        [Tooltip("Puño mantenido 3 s, uno por mano. Solo cuenta el de la mano sana.")]
+        public List<HandHoldGesture> gestures = new List<HandHoldGesture>();
+        public VirtualArm arm;
 
         [Header("Tiempos (s)")]
         public float audioFadeSeconds = 3f;
@@ -43,6 +46,8 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
         public bool Ready { get; private set; }
         public bool Busy { get; private set; }
         public bool InSafeZone { get; private set; }
+        /// <summary>Quién pidió la última entrada a la zona segura (se muestra en el PC).</summary>
+        public string LastRequest { get; private set; } = "";
         public Scene SafeZone { get; private set; }
 
         Pose savedRig;
@@ -54,7 +59,7 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
         {
             fader.Attach(rigCamera);
             fader.SetAlpha(1f); // la precarga ocurre con la pantalla cubierta
-            foreach (var g in gestures) g.Requested += RequestEnter;
+            foreach (var g in gestures) g.Requested += OnGesture;
             yield return Preload();
             yield return fader.FadeTo(0f, 1.5f);
             Ready = true;
@@ -62,14 +67,37 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
 
         void OnDestroy()
         {
-            foreach (var g in gestures) if (g != null) g.Requested -= RequestEnter;
+            foreach (var g in gestures) if (g != null) g.Requested -= OnGesture;
         }
 
+        /// <summary>
+        /// El gesto (puño de la mano sana) solo vale con el parque armado y la sesión
+        /// corriendo. En la preparación se parece demasiado a la calibración, que pide extender la
+        /// mano hacia adelante, y en la entrada o el cierre no hay actividad de la que tomar un respiro.
+        /// </summary>
+        public static bool GestureAllowed(SessionStep step, bool paused) =>
+            !paused && (step.kind == StepKind.ActivePhase || step.kind == StepKind.CalmPhase);
+
+        void Update()
+        {
+            var m = orchestrator.Machine;
+            bool allowed = Ready && !Busy && !InSafeZone && m.Started && GestureAllowed(m.Step, m.Paused);
+            foreach (var g in gestures)
+            {
+                // La mano afectada puede cerrarse sola (rigidez): solo cuenta el puño de la mano sana.
+                bool on = allowed && (arm == null || g.side != arm.profile.side);
+                if (g != null && g.enabled != on) g.enabled = on;
+            }
+        }
+
+        void OnGesture(HandHoldGesture gesture) => RequestEnter(gesture.side == ArmSide.Left ? "puño de la mano izquierda" : "puño de la mano derecha");
+
         /// <summary>Gesto, terapeuta o panel de pruebas: lleva al paciente a la zona segura.</summary>
-        public void RequestEnter()
+        public void RequestEnter(string by = "terapeuta")
         {
             var m = orchestrator.Machine;
             if (!Ready || Busy || InSafeZone || !m.Started || m.Finished) return;
+            LastRequest = by;
             StartCoroutine(Enter());
         }
 
@@ -115,7 +143,6 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
         {
             Busy = true;
             orchestrator.Machine.EnterSafeZone(); // congela estímulos, flores y reloj
-            foreach (var g in gestures) g.enabled = false;
 
             StartCoroutine(FadeAudio(1f, 0f, audioFadeSeconds));
             yield return new WaitForSecondsRealtime(0.5f);
@@ -179,23 +206,19 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             while (unload != null && !unload.isDone) yield return null;
             SceneManager.SetActiveScene(gameObject.scene);
             foreach (var go in hideInSafeZone) if (go != null) go.SetActive(true);
-            if (reveal != null)
-            {
-                reveal.enabled = true;
-                // Al terminar la experiencia, el parque se oculta de una vez bajo el crema: queda la sala.
-                if (endRequested) reveal.SetProgress(0f, 10f);
-            }
+            if (reveal != null) reveal.enabled = true;
             yield return Preload();
 
             InSafeZone = false;
             var m = orchestrator.Machine;
-            if (endRequested) m.FinishFromSafeZone(); // directo a la sala real, sin pasar por el parque
+            // Terminar: tras el crema se ve el parque y el cierre lo desarma de a poco hasta la sala real,
+            // como la entrada pero al revés.
+            if (endRequested) m.EndFromSafeZone();
             else m.ExitSafeZone(); // misma fase, escalera un nivel abajo y unos segundos de calma
 
             AudioListener.volume = 0f;
             StartCoroutine(FadeAudio(0f, 1f, audioFadeSeconds));
             yield return fader.FadeTo(0f, revealSeconds);
-            foreach (var g in gestures) g.enabled = true;
             Busy = false;
         }
 

@@ -24,6 +24,8 @@ namespace ParqueVR.ZonaInteractiva.Transition
         public float maxRadius = 45f;
         [Tooltip("Segundos en que un objeto pasa de oculto a su tamaño al ser alcanzado.")]
         public float popSeconds = 0.9f;
+        [Tooltip("Tiempo mínimo para pasar de la sala al parque completo o al revés, aunque la sesión salte de paso.")]
+        public float minTransitionSeconds = 4f;
 
         public float Progress { get; private set; } = -1f;
         public bool ShowingRoom => Progress < 1f;
@@ -63,6 +65,8 @@ namespace ParqueVR.ZonaInteractiva.Transition
         {
             var m = orchestrator.Machine;
             float p = m.Started ? RevealMath.Progress(m.Step, m.StepElapsed, m.StepDuration) : 0f;
+            // Si la sesión salta de paso (atajos del terapeuta), el parque no aparece ni desaparece de golpe.
+            if (Progress >= 0f && minTransitionSeconds > 0f) p = Mathf.MoveTowards(Progress, p, dt / minTransitionSeconds);
             SetProgress(p, dt);
         }
 

@@ -493,14 +493,14 @@ Tareas comunes:
 **Avance (rama `feat/zona-interactiva-f8-sesion-completa`):** hechas las tareas 1 a 6. La 7, prueba interna 2 (#16), se hace en el Quest.
 - **`Inicio`:** es la escena de arranque y abre la zona interactiva. La escena que antes abría la zona segura sola quedó como `ZonaSegura_Prueba`, para probarla aparte.
 - **Precarga:** la zona interactiva precarga la zona segura al abrir, con la pantalla en crema, y la apaga antes de que corra su inicio. Si su inicio corriera, sentaría al paciente y dejaría su fundido en la cámara.
-- **Activación (#31):** se pide con un gesto (mano abierta frente a la cara 2 s, con un círculo crema que se llena) o desde el terapeuta (Z en el editor, Y en el control). El botón en la palma quedó reemplazado por el gesto, porque el SDK no indica de forma confiable hacia dónde mira la palma.
+- **Activación (#31):** se pide con un gesto (puño de la mano sana frente al cuerpo 3 s, con un círculo crema que se llena) o desde el terapeuta (Z en el editor, Y en el control). El gesto solo funciona con el parque armado (fases activa y tranquila) y solo con la mano sana, porque la afectada puede cerrarse sola. Antes era la mano abierta frente a la cara, pero se confundía con la calibración y era muy cotidiano. El botón en la palma quedó reemplazado por el gesto, porque el SDK no indica de forma confiable hacia dónde mira la palma.
 - **Entrada:** se congela la sesión, el sonido baja en 3 s y la pantalla se cubre de crema en 3 s. Con la pantalla cubierta se guarda la pose del rig, se oculta el parque y se enciende la zona segura, que sienta al paciente con su propio fundido crema. Los punteros de manos para sus botones solo funcionan ahí.
 - **Vuelta:** cuando la zona segura avisa que terminó la respiración, o el paciente pulsa Terminar, pasa lo siguiente:
   - La pantalla se cubre de crema.
   - Se limpia lo que la zona segura agregó a la cámara y se restaura la pose del rig.
   - La zona segura se recarga apagada para la próxima vez.
   - La sesión sigue en la misma fase, con la escalera un nivel más abajo y 5 s de calma.
-  - Si el paciente pulsa Terminar (o el terapeuta usa F o T), la experiencia termina: tras el crema queda la sala real por passthrough, sin pasar por el parque. Solo el fin natural de la respiración devuelve al parque.
+  - Si el paciente pulsa Terminar (o el terapeuta usa F o T), la experiencia termina: tras el crema se ve el parque y el cierre (45 s) lo desarma de a poco, de lejos hacia cerca, hasta la sala real por passthrough. Solo el fin natural de la respiración devuelve a la fase en curso.
 - **Brazo visible:** el antebrazo se dibuja por encima de los fundidos (#21). La mano del SDK de Meta queda tapada durante el fundido.
 - **Pruebas:** pasan 2 pruebas EditMode y 1 PlayMode nuevas; esta última recorre la ida y vuelta completa a la zona segura.
 
