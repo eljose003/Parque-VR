@@ -38,9 +38,12 @@ namespace ParqueVR.ZonaInteractiva.Tests
                 "La sesión espera la calibración del brazo en la preparación.");
 
             var label = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.DebugTools.SessionDebugPanel>()
-                .GetComponentsInChildren<UnityEngine.UI.Text>(true).FirstOrDefault(t => t.name == "Label"); // la zona segura también tiene textos «Label»
+                .GetComponentsInChildren<UnityEngine.UI.Text>(true).FirstOrDefault(t => t.name == "Label" && t.GetComponentInParent<Canvas>().name == "SessionDebugCanvas");
             Assert.IsNotNull(label, "Falta el panel de pruebas.");
             StringAssert.Contains("Preparación", label.text);
+            var patient = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Session.PatientInstructions>();
+            Assert.IsNotNull(patient, "Faltan las instrucciones para el paciente.");
+            StringAssert.Contains("Extiende tu mano", patient.Current, "El paciente ve una frase simple.");
 
             string dir = System.Environment.GetEnvironmentVariable("PVR_CAPTURE_DIR");
             if (string.IsNullOrEmpty(dir)) return;
@@ -55,7 +58,7 @@ namespace ParqueVR.ZonaInteractiva.Tests
             tex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
             cam.targetTexture = null;
             RenderTexture.active = null;
-            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "ZonaInteractiva_Modo1.png"), tex.EncodeToPNG());
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "ZonaInteractiva_Parque.png"), tex.EncodeToPNG());
         }
 
         [Test]

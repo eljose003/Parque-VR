@@ -138,7 +138,8 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             }
             // Terminar se escucha en el botón: la zona segura solo avisa «detenido» si la respiración
             // ya había empezado, y el paciente debe poder salir igual.
-            finishButton = FindInScene<UnityEngine.UI.Button>(SafeZone, "Button_Finish");
+            finishButton = SafeZone.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+                .FirstOrDefault(b => b.name == "Button_Finish" && b.transform.parent.name == "ControlCanvas_Paciente");
             if (finishButton != null) finishButton.onClick.AddListener(OnFinishPressed);
             foreach (var p in pointers) p.enabled = true;
 
@@ -147,6 +148,7 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             yield return null;
             fader.SetAlpha(0f);
             AudioListener.volume = 1f;
+            SafeZoneUiAdapter.StartBreathing(SafeZone); // el paciente solo pausa o termina
             InSafeZone = true;
             Busy = false;
         }

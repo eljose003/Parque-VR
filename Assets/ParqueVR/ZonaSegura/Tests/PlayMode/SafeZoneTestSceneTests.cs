@@ -101,34 +101,34 @@ namespace ParqueVR.ZonaSegura.Tests
         }
 
         [UnityTest]
-        public IEnumerator RayToStartButtonStartsTheExercise()
+        public IEnumerator PatientSeesOnlyPauseAndFinish()
         {
             var controller = Object.FindAnyObjectByType<BreathingController>();
-            Assert.IsNotNull(controller);
-            Assert.AreEqual(ExerciseState.Idle, controller.State);
+            Assert.AreNotEqual(ExerciseState.Idle, controller.State, "La respiración empieza sola.");
 
-            var start = DwellTarget.Active.FirstOrDefault(t => t.button != null && t.button.name == "Button_StartPause");
-            Assert.IsNotNull(start, "No se encontró el botón Comenzar de la zona segura.");
+            var patient = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include).First(c => c.name == "ControlCanvas_Paciente");
+            Assert.AreEqual(RenderMode.WorldSpace, patient.renderMode, "El panel del paciente está en el visor.");
+            var visible = patient.GetComponentsInChildren<UnityEngine.UI.Button>().Select(b => b.name).OrderBy(n => n).ToArray();
+            CollectionAssert.AreEqual(new[] { "Button_Finish", "Button_StartPause" }, visible, "Solo Pausar/Continuar y Terminar.");
 
-            var canvas = start.GetComponentInParent<Canvas>();
-            if (SafeZoneUiAdapter.ControlsOnDesktop)
-            {
-                // En un PC el panel está en la pantalla del computador y se pulsa con el ratón.
-                Assert.AreEqual(RenderMode.ScreenSpaceOverlay, canvas.renderMode, "El panel de opciones va en la pantalla del PC.");
-            }
-            else
-            {
-                // En el Quest: mismo cálculo que hace el puntero de la mano, un rayo hacia el centro del botón.
-                Vector3 origin = Camera.main.transform.position;
-                var ray = new Ray(origin, (start.transform.position - origin).normalized);
-                Assert.IsTrue(start.Raycast(ray, 6f, out _), "El rayo hacia el botón no lo alcanza.");
-            }
-            var restart = canvas.GetComponentsInChildren<RectTransform>(true).First(r => r.name == "Button_RestartCycle");
-            Assert.IsFalse(restart.gameObject.activeSelf, "«Reiniciar ciclo» queda oculto.");
-
+            // El paciente pausa con el rayo de la mano (o la mirada) sobre el botón.
+            var start = DwellTarget.Active.First(t => t.button != null && t.button.transform.parent == patient.transform && t.button.name == "Button_StartPause");
+            Vector3 origin = Camera.main.transform.position;
+            Assert.IsTrue(start.Raycast(new Ray(origin, (start.transform.position - origin).normalized), 6f, out _), "El rayo alcanza el botón.");
             start.Activate();
             yield return null;
-            Assert.AreNotEqual(ExerciseState.Idle, controller.State, "El botón no inició el ejercicio.");
+            Assert.AreEqual(ExerciseState.Paused, controller.State);
+
+            if (SafeZoneUiAdapter.ControlsOnDesktop)
+            {
+                var therapist = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include).First(c => c.name == "ControlCanvas_Terapeuta");
+                Assert.AreEqual(RenderMode.ScreenSpaceOverlay, therapist.renderMode, "La copia completa va en la pantalla del PC.");
+                var modes = therapist.GetComponentsInChildren<UnityEngine.UI.Button>().Count(b => b.name.StartsWith("Mode_"));
+                Assert.AreEqual(3, modes, "El terapeuta tiene los tres modos.");
+                therapist.GetComponentsInChildren<UnityEngine.UI.Button>().First(b => b.name == "Button_StartPause").onClick.Invoke();
+                yield return null;
+                Assert.AreNotEqual(ExerciseState.Paused, controller.State, "La copia controla la misma respiración.");
+            }
         }
     }
 }

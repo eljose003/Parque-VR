@@ -13,7 +13,6 @@ namespace ParqueVR.Core.EditorTools
     {
         const string CameraRigPrefab = "Packages/com.meta.xr.sdk.core/Prefabs/OVRCameraRig.prefab";
         const string HandPrefab = "Packages/com.meta.xr.sdk.core/Prefabs/OVRHandPrefab.prefab";
-        const string ControllerPrefab = "Packages/com.meta.xr.sdk.core/Prefabs/OVRControllerPrefab.prefab";
 
         public struct Rig
         {
@@ -45,8 +44,8 @@ namespace ParqueVR.Core.EditorTools
 
             rig.leftHand = AddHand(leftAnchor, true);
             rig.rightHand = AddHand(rightAnchor, false);
-            AddController(rig.leftController, OVRInput.Controller.LTouch);
-            AddController(rig.rightController, OVRInput.Controller.RTouch);
+            // Sin modelos de controles: la experiencia es con las manos. Los botones de los controles
+            // siguen funcionando (atajos de prueba), pero no se dibujan sobre las manos del paciente.
 
             if (withPassthrough)
             {
@@ -124,15 +123,6 @@ namespace ParqueVR.Core.EditorTools
             int index = Array.IndexOf(prop.enumNames, wanted);
             if (index < 0) throw new Exception($"No existe {wanted} en {property}");
             prop.enumValueIndex = index;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        static void AddController(Transform anchor, OVRInput.Controller controller)
-        {
-            var go = Instantiate(ControllerPrefab, anchor);
-            go.name = controller == OVRInput.Controller.LTouch ? "OVRController_Left" : "OVRController_Right";
-            var so = new SerializedObject(go.GetComponent<OVRControllerHelper>());
-            so.FindProperty("m_controller").intValue = (int)controller;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
