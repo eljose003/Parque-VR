@@ -16,7 +16,7 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
         public Material ringMaterial;
 
         public float Progress { get; private set; }
-        public event Action Requested;
+        public event Action<SafeZoneGesture> Requested;
 
         Transform ring;
 
@@ -36,6 +36,13 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             ring = go.transform;
             ring.SetParent(transform, false);
             go.SetActive(false);
+        }
+
+        // Al desactivarse (fuera de las fases del parque) se corta el conteo y se oculta el círculo.
+        void OnDisable()
+        {
+            Progress = 0f;
+            if (ring != null) ring.gameObject.SetActive(false);
         }
 
         void Update()
@@ -61,7 +68,7 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             if (Progress >= 1f)
             {
                 Progress = 0f;
-                Requested?.Invoke();
+                Requested?.Invoke(this);
             }
         }
     }

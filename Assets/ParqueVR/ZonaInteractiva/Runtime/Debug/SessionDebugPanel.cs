@@ -79,7 +79,7 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             {
                 // Con el puente, el paso es gradual y abre la zona segura de verdad.
                 var bridge = FindAnyObjectByType<SafeZoneBridge.SafeZoneBridge>();
-                if (bridge != null) { if (bridge.InSafeZone) bridge.RequestReturn(); else bridge.RequestEnter(); }
+                if (bridge != null) { if (bridge.InSafeZone) bridge.RequestReturn(); else bridge.RequestEnter("terapeuta"); }
                 else if (m.InSafeZone) m.ExitSafeZone(); else m.EnterSafeZone();
             }
             if (endFromSafeZone) FindAnyObjectByType<SafeZoneBridge.SafeZoneBridge>()?.RequestReturn(endSession: true);
@@ -119,7 +119,9 @@ namespace ParqueVR.ZonaInteractiva.DebugTools
             else if (OVRInput.IsControllerConnected(OVRInput.Controller.Touch)) hands = "Manos: no se ven (suelta los controles)";
             else hands = "Manos: sin seguimiento";
             string f = flowers != null ? $"\nFlores: {flowers.CollectedCount} en su canasto, {missed} en otro" : "";
-            return "\n" + hands + f;
+            var bridge = FindAnyObjectByType<SafeZoneBridge.SafeZoneBridge>();
+            string safe = bridge != null && bridge.LastRequest.Length > 0 ? $"\nZona segura pedida por: {bridge.LastRequest}" : "";
+            return "\n" + hands + f + safe;
         }
 
         string DescribeArm()

@@ -43,6 +43,8 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
         public bool Ready { get; private set; }
         public bool Busy { get; private set; }
         public bool InSafeZone { get; private set; }
+        /// <summary>Quién pidió la última entrada a la zona segura (se muestra en el PC).</summary>
+        public string LastRequest { get; private set; } = "";
         public Scene SafeZone { get; private set; }
 
         Pose savedRig;
@@ -54,7 +56,7 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
         {
             fader.Attach(rigCamera);
             fader.SetAlpha(1f); // la precarga ocurre con la pantalla cubierta
-            foreach (var g in gestures) g.Requested += RequestEnter;
+            foreach (var g in gestures) g.Requested += OnGesture;
             yield return Preload();
             yield return fader.FadeTo(0f, 1.5f);
             Ready = true;
@@ -62,14 +64,32 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
 
         void OnDestroy()
         {
-            foreach (var g in gestures) if (g != null) g.Requested -= RequestEnter;
+            foreach (var g in gestures) if (g != null) g.Requested -= OnGesture;
         }
 
+        /// <summary>
+        /// El gesto (mano abierta frente a la cara) solo vale con el parque armado y la sesión
+        /// corriendo. En la preparación se parece demasiado a la calibración, que pide extender la
+        /// mano hacia adelante, y en la entrada o el cierre no hay actividad de la que tomar un respiro.
+        /// </summary>
+        public static bool GestureAllowed(SessionStep step, bool paused) =>
+            !paused && (step.kind == StepKind.ActivePhase || step.kind == StepKind.CalmPhase);
+
+        void Update()
+        {
+            var m = orchestrator.Machine;
+            bool allowed = Ready && !Busy && !InSafeZone && m.Started && GestureAllowed(m.Step, m.Paused);
+            foreach (var g in gestures) if (g != null && g.enabled != allowed) g.enabled = allowed;
+        }
+
+        void OnGesture(SafeZoneGesture gesture) => RequestEnter(gesture.name.EndsWith("Left") ? "gesto de la mano izquierda" : "gesto de la mano derecha");
+
         /// <summary>Gesto, terapeuta o panel de pruebas: lleva al paciente a la zona segura.</summary>
-        public void RequestEnter()
+        public void RequestEnter(string by = "terapeuta")
         {
             var m = orchestrator.Machine;
             if (!Ready || Busy || InSafeZone || !m.Started || m.Finished) return;
+            LastRequest = by;
             StartCoroutine(Enter());
         }
 
@@ -115,7 +135,6 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
         {
             Busy = true;
             orchestrator.Machine.EnterSafeZone(); // congela estímulos, flores y reloj
-            foreach (var g in gestures) g.enabled = false;
 
             StartCoroutine(FadeAudio(1f, 0f, audioFadeSeconds));
             yield return new WaitForSecondsRealtime(0.5f);
@@ -192,7 +211,6 @@ namespace ParqueVR.ZonaInteractiva.SafeZoneBridge
             AudioListener.volume = 0f;
             StartCoroutine(FadeAudio(0f, 1f, audioFadeSeconds));
             yield return fader.FadeTo(0f, revealSeconds);
-            foreach (var g in gestures) g.enabled = true;
             Busy = false;
         }
 
