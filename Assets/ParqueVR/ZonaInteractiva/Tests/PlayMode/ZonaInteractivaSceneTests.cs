@@ -29,6 +29,26 @@ namespace ParqueVR.ZonaInteractiva.Tests
         }
 
         [Test]
+        public void BasketsAreInARowInFrontOfThePatient()
+        {
+            var baskets = Object.FindObjectsByType<ParqueVR.ZonaInteractiva.Flowers.Basket>(FindObjectsInactive.Include, FindObjectsSortMode.None); // ocultos hasta que se abre el parque;
+            Assert.AreEqual(3, baskets.Length);
+            foreach (var b in baskets)
+            {
+                Vector3 p = b.transform.position;
+                float angle = Mathf.Abs(Mathf.Atan2(p.x, p.z) * Mathf.Rad2Deg);
+                Assert.LessOrEqual(angle, 35f, $"{b.name} debe quedar al frente, donde el brazo sigue a la vista.");
+            }
+            var collection = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Flowers.FlowerCollection>(FindObjectsInactive.Include);
+            Assert.Greater(collection.basketClearance, baskets[0].dropRadius, "Una flor nunca aparece dentro de la zona de soltar.");
+            foreach (var b in baskets)
+                Assert.GreaterOrEqual(new Vector2(b.transform.position.x, b.transform.position.z).magnitude - collection.maxRadius,
+                    0.18f, $"{b.name}: las flores más lejanas quedan antes del borde del canasto.");
+            Assert.IsNotNull(Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Arm.HealthyArm>(), "Se dibuja también el brazo sano.");
+            Assert.IsNotNull(Object.FindAnyObjectByType<ParqueVR.Core.SeatedEyeHeight>(), "La altura de la vista se corrige con visor.");
+        }
+
+        [Test]
         public void SessionStartsAndDebugPanelShowsIt()
         {
             var orchestrator = Object.FindAnyObjectByType<ParqueVR.ZonaInteractiva.Session.SessionOrchestrator>();

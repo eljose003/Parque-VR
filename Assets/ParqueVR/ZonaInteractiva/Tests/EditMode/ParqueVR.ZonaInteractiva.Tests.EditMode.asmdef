@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "ParqueVR.ZonaInteractiva",
-        "Oculus.VR"
+        "Oculus.VR",
+        "ParqueVR.Core"
     ],
     "includePlatforms": [
         "Editor"

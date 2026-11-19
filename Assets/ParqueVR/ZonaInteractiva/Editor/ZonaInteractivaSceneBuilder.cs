@@ -72,6 +72,12 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             var calibrator = armRig.AddComponent<ArmCalibrator>();
             calibrator.arm = arm;
             calibrator.orchestrator = orchestrator;
+            var seated = rig.root.AddComponent<SeatedEyeHeight>();
+            seated.rigRoot = rig.root.transform;
+            seated.head = rig.centerEye.transform;
+            calibrator.seatedHeight = seated;
+            var healthy = armRig.AddComponent<HealthyArm>();
+            healthy.arm = arm;
             foreach (var (side, hand) in new[] { (ArmSide.Left, rig.leftHand), (ArmSide.Right, rig.rightHand) })
                 calibrator.confirmGestures.Add(HoldGesture(armRig.transform, $"ThumbUp_{side}", hand, side, HandShape.ThumbUp, 1f,
                     MatteMaterial("ZI_GestureThumbUp", ThumbUpGreen), square: true));
@@ -160,7 +166,8 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
 
         /// <summary>
         /// F4: jardinera a la altura de una mesa frente al paciente sentado, flores en un arco al
-        /// alcance y tres canastos a los lados. Ubicación provisoria, a validar en el visor.
+        /// alcance y tres canastos en fila al fondo, frente al paciente: así el brazo sigue a la vista
+        /// aunque se use la mano contraria (etapa espejo). Ubicación provisoria, a validar en el visor.
         /// </summary>
         static void BuildFlowers(SessionOrchestrator orchestrator, VirtualArm arm, MetaRigBuilder.Rig rig, ArmStageController stages)
         {
@@ -188,13 +195,17 @@ namespace ParqueVR.ZonaInteractiva.EditorTools
             collection.stemMaterial = MatteMaterial("ZI_FlowerStem", ParkPalette.Hex(0x7A9E75));
             collection.patientAnchor = GameObject.Find("PatientAnchor").transform;
             collection.surfaceHeight = top;
-            collection.arcDegrees = 70f;
+            collection.arcDegrees = 90f;
+            collection.minSpacing = 0.10f; // 3 cm entre corolas: caben las 5 flores sin tocar los canastos
+            // Las flores quedan delante de la fila de canastos, sin cruzarse con ellos (basketClearance).
+            collection.minRadius = 0.25f;
+            collection.maxRadius = 0.40f;
             collection.arm = arm;
 
             var wicker = MatteMaterial("ZI_BasketWicker", ParkPalette.DeckSand);
             var ribbon = MatteMaterial("ZI_BasketRibbon", Color.white);
             (FlowerColor color, float angle, float radius)[] baskets =
-                { (FlowerColor.Amarillo, -75f, 0.52f), (FlowerColor.Lila, -50f, 0.58f), (FlowerColor.Azul, 65f, 0.52f) };
+                { (FlowerColor.Amarillo, -30f, 0.60f), (FlowerColor.Lila, 0f, 0.60f), (FlowerColor.Azul, 30f, 0.60f) };
             foreach (var (color, angle, radius) in baskets)
             {
                 Vector3 pos = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius + Vector3.up * top;

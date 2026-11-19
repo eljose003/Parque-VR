@@ -19,6 +19,8 @@ namespace ParqueVR.ZonaInteractiva.Arm
         public ArmCalibration calibration = new ArmCalibration();
         [Tooltip("Pulgar arriba, uno por mano. Solo cuenta el de la mano sana.")]
         public List<HandHoldGesture> confirmGestures = new List<HandHoldGesture>();
+        [Tooltip("Al calibrar se corrige la altura de los ojos, antes de que aparezca el parque.")]
+        public ParqueVR.Core.SeatedEyeHeight seatedHeight;
 
         public bool Calibrating { get; private set; }
         public event Action<ArmProfile> Calibrated;
@@ -106,6 +108,7 @@ namespace ParqueVR.ZonaInteractiva.Arm
 
         void Finish()
         {
+            if (seatedHeight != null) seatedHeight.Apply();
             Calibrating = false;
             Calibrated?.Invoke(arm.profile);
             if (orchestrator != null) orchestrator.Machine.CompletePreparation();
