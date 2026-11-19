@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
@@ -63,6 +64,15 @@ namespace ParqueVR.Core.EditorTools
                 scenes.Insert(0, firstScene);
             }
             if (scenes.Count == 0) throw new Exception("No hay escenas activas en Build Settings.");
+
+            // Al terminar una compilación para PC, el SDK de Meta copia sus controles
+            // (RuntimeActionBindings.json) junto al .exe sin reemplazar el anterior: si quedó de una
+            // compilación previa, la nueva falla. Se borra antes.
+            if (group == BuildTargetGroup.Standalone)
+            {
+                string bindings = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(outputPath)) ?? ".", "RuntimeActionBindings.json");
+                if (File.Exists(bindings)) File.Delete(bindings);
+            }
 
             var options = new BuildPlayerOptions
             {

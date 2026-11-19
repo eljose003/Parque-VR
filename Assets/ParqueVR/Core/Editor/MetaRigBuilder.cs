@@ -53,9 +53,13 @@ namespace ParqueVR.Core.EditorTools
                 rig.passthrough = rig.root.AddComponent<OVRPassthroughLayer>();
                 rig.passthrough.hidden = true; // se muestra con el interruptor
                 var config = OVRProjectConfig.CachedProjectConfig;
-                if (config.insightPassthroughSupport == OVRProjectConfig.FeatureSupport.None)
+                // Meta exige que una app con passthrough cargue sobre la sala real y no sobre negro.
+                if (config.insightPassthroughSupport == OVRProjectConfig.FeatureSupport.None ||
+                    config.systemLoadingScreenBackground != OVRProjectConfig.SystemLoadingScreenBackground.ContextualPassthrough)
                 {
-                    config.insightPassthroughSupport = OVRProjectConfig.FeatureSupport.Supported;
+                    if (config.insightPassthroughSupport == OVRProjectConfig.FeatureSupport.None)
+                        config.insightPassthroughSupport = OVRProjectConfig.FeatureSupport.Supported;
+                    config.systemLoadingScreenBackground = OVRProjectConfig.SystemLoadingScreenBackground.ContextualPassthrough;
                     OVRProjectConfig.CommitProjectConfig(config);
                 }
             }
