@@ -10,6 +10,7 @@ App de realidad virtual para Meta Quest 3 que acompaña la rehabilitación de pa
 - **Unity 6000.6.2f1** desde Unity Hub, con el módulo **Android Build Support** (incluye Android SDK, NDK y OpenJDK). Sin ese módulo el proyecto abre, pero no compila para el Quest.
 - **Git LFS:** `brew install git-lfs` y luego `git lfs install`, antes de clonar.
 - **Meta Quest 3** con el modo desarrollador activo y un cable USB-C.
+- **Para ver el panel del terapeuta en un PC:** Windows con el módulo **Windows Build Support** de Unity y la app **Meta Quest Link**. Ver [Usar con un PC Windows y Quest Link](#usar-con-un-pc-windows-y-quest-link).
 
 ## Abrir el proyecto
 
@@ -59,6 +60,7 @@ La zona segura original está en `Assets/SafeZone/Scenes/ZonaSegura_Parque.unity
 | Ordenar escenas del build | Deja Inicio primera y las demás escenas en orden. |
 | Compilar APK para Quest | Genera `Builds/Android/ParqueVR.apk`, que arranca en `Inicio`. |
 | Compilar APK (empieza en Zona Interactiva) | Genera `Builds/Android/ParqueVR_ZonaInteractiva.apk`, que arranca en la zona interactiva. |
+| Compilar para Windows con Quest Link (.exe) | Genera `Builds/Windows/ParqueVR.exe`, que arranca en `Inicio`. Solo funciona en Windows con el módulo de Windows instalado. |
 
 ## Compilar e instalar en el Quest
 
@@ -78,6 +80,33 @@ La zona segura original está en `Assets/SafeZone/Scenes/ZonaSegura_Parque.unity
 4. En el visor, abre la app desde *Biblioteca → Orígenes desconocidos*.
 
 En Windows, la ruta de Unity es `C:\Program Files\Unity\Hub\Editor\6000.6.2f1\Editor\Unity.exe`, y `adb` está en `...\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe`.
+
+## Usar con un PC Windows y Quest Link
+
+Con el APK, la app corre dentro del Quest y no hay pantalla del terapeuta: el cable solo carga e instala. Para que el terapeuta vea el panel completo, la app tiene que correr en un PC Windows y enviar la imagen al visor con Quest Link.
+
+**Requisitos**
+
+1. Windows 10 u 11 con una tarjeta gráfica dedicada de la lista de compatibles con Quest Link de Meta.
+2. Cable USB 3 de buena calidad, o Air Link por wifi de 5 GHz.
+3. App **Meta Quest Link** instalada, con sesión iniciada en la misma cuenta del Quest. En *Configuración → General*, marca Meta Quest Link como **entorno OpenXR activo**.
+4. Unity 6000.6.2f1 con el módulo **Windows Build Support** (en Unity Hub → *Installs* → *Add modules*), solo para compilar el .exe.
+
+**Compilar el .exe** (una vez, o cada vez que cambie el proyecto): *Tools → Parque VR → Compilar para Windows con Quest Link (.exe)*, o desde la terminal con el editor cerrado:
+
+```bash
+"C:\Program Files\Unity\Hub\Editor\6000.6.2f1\Editor\Unity.exe" -batchmode -quit -projectPath . -buildTarget Win64 -executeMethod ParqueVR.Core.EditorTools.ParqueVRBuild.BuildWindowsFromCommandLine -logFile build.log
+```
+
+Queda en `Builds/Windows/`. Para llevarla a otro PC, copia la carpeta completa, no solo el .exe.
+
+**Usarla**
+
+1. Conecta el cable y, en el Quest, activa **Link** desde la configuración rápida.
+2. En el PC, abre `Builds/Windows/ParqueVR.exe`.
+3. El paciente ve el parque en el visor. En el monitor, el terapeuta ve el panel completo (arriba a la izquierda) y, en la zona segura, el panel con todas las opciones (abajo). Los atajos de teclado de la tabla de arriba funcionan con la ventana de la app seleccionada.
+
+La ventana de la app Meta Quest Link solo muestra lo que ve el paciente; el panel está en la ventana de `ParqueVR.exe`.
 
 ## Pruebas
 
