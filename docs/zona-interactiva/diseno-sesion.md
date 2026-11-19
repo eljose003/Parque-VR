@@ -165,11 +165,13 @@ La escalera ordena los estímulos de menor a mayor contacto con el brazo afectad
 
 | Nivel | Qué ocurre | Contacto con el brazo | Frecuencia | Cercanía |
 |---|---|---|---|---|
-| 0 | Hojas que caen a lo lejos y viento suave. | Ninguno | 1 hoja cada ~5 s | A más de 2 m |
-| 1 | Hojas y dientes de león caen alrededor del paciente. | Ninguno | 1 elemento cada ~4 s | Entre 0,5 y 1 m |
-| 2 | Algunas hojas se posan sobre el brazo y se quedan unos segundos. | Breve | 1 elemento sobre el brazo cada ~10 s, se queda 3 s | Sobre el brazo |
-| 3 | Ráfaga de hojas y dientes de león sobre el brazo. El pájaro puede aparecer. | Repetido | 3 a 5 elementos sobre el brazo por ráfaga, una ráfaga cada ~20 s | Sobre el brazo |
-| 4 | La mariposa vuela cerca y se posa sobre el brazo. | Sostenido | 1 vez por fase | Se queda entre 5 y 10 s |
+| 0 | Hojas que caen a lo lejos y viento suave. | Ninguno | 1 hoja cada ~4 s | A más de 2 m |
+| 1 | Hojas y dientes de león caen alrededor del paciente. | Ninguno | 1 elemento cada ~3,5 s | Entre 0,5 y 1 m |
+| 2 | Algunas hojas se posan sobre el brazo y se quedan unos segundos. | Breve | 1 elemento sobre el brazo cada ~8 s, se queda 4 s | Sobre el brazo |
+| 3 | Ráfaga de hojas y dientes de león sobre el brazo. El pájaro puede aparecer. | Repetido | 3 a 5 elementos sobre el brazo por ráfaga, escalonados, una ráfaga cada ~16 s | Sobre el brazo |
+| 4 | La mariposa vuela cerca y se posa sobre el brazo. | Sostenido | Hasta 2 veces por fase, separadas por al menos 25 s | Se queda entre 5 y 10 s |
+
+Todo lo que va al brazo pasa antes frente al paciente, para que lo vea venir. Las hojas y semillas bajan desde arriba hasta quedar a ~1 m delante, a la altura de los ojos, y desde ahí planean ~6 s hasta el brazo. La mariposa entra por un costado, revolotea ~8 s frente al paciente y luego se posa.
 
 ### Reglas de la escalera
 

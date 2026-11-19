@@ -69,7 +69,7 @@ namespace ParqueVR.ZonaInteractiva.Tests
         }
 
         [UnityTest]
-        public IEnumerator ButterflyVisitsOnceAtLevelFour()
+        public IEnumerator ButterflyVisitsAtLevelFour()
         {
             m.SkipStep(); m.SkipStep();
             m.ForceLevel(4);

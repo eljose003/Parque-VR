@@ -7,7 +7,8 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
     /// <summary>
     /// Hoja o semilla. Cae lento meciéndose con el viento hasta el pasto, o baja hacia un punto de
     /// apoyo del brazo, se queda unos segundos y cae. Si el brazo se mueve de golpe, se suelta.
-    /// Nunca aparece de golpe: entra desde arriba con un fundido de escala.
+    /// Nunca aparece de golpe: entra desde arriba con un fundido de escala. Las que van al brazo
+    /// bajan primero frente al paciente, donde se ven, y desde ahí planean hasta el brazo.
     /// </summary>
     public class FallingElement : MonoBehaviour
     {
@@ -20,9 +21,9 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
 
         Vector3 velocity;
         float swaySeed, stay, age, groundY;
-        Vector3 approachFrom;
+        Vector3 approachFrom, approachView;
         float approachT;
-        const float ApproachSeconds = 2.5f, GrowSeconds = 0.5f;
+        const float ApproachSeconds = 6f, GrowSeconds = 0.5f;
 
         float FallSpeed => kind == ElementKind.Seed ? 0.18f : 0.35f;
 
@@ -34,16 +35,32 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
             State = Phase.Falling;
         }
 
-        /// <summary>Baja hacia el punto de apoyo y se queda <paramref name="seconds"/> s sobre el brazo.</summary>
-        public void LandOn(Transform anchor, Vector3 start, float seconds, float ground, System.Random rng)
+        /// <summary>
+        /// Baja desde <paramref name="start"/> (sobre la vista) pasando frente al paciente por
+        /// <paramref name="view"/>, y se queda <paramref name="seconds"/> s sobre el brazo.
+        /// <paramref name="delay"/> escalona las hojas de una ráfaga para que no lleguen todas juntas.
+        /// </summary>
+        public void LandOn(Transform anchor, Vector3 start, Vector3 view, float seconds, float ground, System.Random rng, float delay = 0f)
         {
             Begin(start, rng);
             Anchor = anchor;
             stay = seconds;
             groundY = ground;
             approachFrom = start;
-            approachT = 0f;
+            approachView = view;
+            approachT = -delay / ApproachSeconds;
             State = Phase.Approaching;
+        }
+
+        /// <summary>
+        /// Recorrido hacia el brazo (k de 0 a 1): cae desde arriba hasta quedar frente al paciente y
+        /// luego planea hasta el punto de apoyo, llegando desde arriba.
+        /// </summary>
+        public static Vector3 ApproachPoint(Vector3 start, Vector3 view, Vector3 anchor, float k)
+        {
+            Vector3 aboveAnchor = anchor + Vector3.up * 0.3f;
+            float u = 1f - k;
+            return u * u * u * start + 3f * u * u * k * view + 3f * u * k * k * aboveAnchor + k * k * k * anchor;
         }
 
         /// <summary>El brazo se movió de golpe o terminó su tiempo: se suelta y cae.</summary>
@@ -71,6 +88,12 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
         {
             if (Paused || State == Phase.Idle) return;
             float dt = Time.unscaledDeltaTime;
+            if (State == Phase.Approaching && approachT < 0f)
+            {
+                // Espera su turno en la ráfaga, todavía invisible.
+                approachT += dt / ApproachSeconds;
+                return;
+            }
             age += dt;
             if (age < GrowSeconds) transform.localScale = Vector3.one * Mathf.SmoothStep(0f, 1f, age / GrowSeconds);
             else if (State != Phase.Released || transform.localScale.x >= 1f) transform.localScale = Vector3.one;
@@ -89,11 +112,11 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
                 case Phase.Approaching:
                     if (Anchor == null) { Release(); break; }
                     approachT += dt / ApproachSeconds;
-                    float k = Mathf.SmoothStep(0f, 1f, approachT);
-                    // Curva suave: baja meciéndose y termina justo sobre el punto de apoyo.
-                    Vector3 target = Anchor.position;
-                    Vector3 mid = Vector3.Lerp(approachFrom, target, 0.5f) + Vector3.up * 0.15f;
-                    transform.position = Vector3.Lerp(Vector3.Lerp(approachFrom, mid, k), Vector3.Lerp(mid, target, k), k);
+                    float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(approachT));
+                    // Se mece de lado mientras baja; el vaivén se apaga al llegar al brazo.
+                    Vector3 rock = new Vector3(Mathf.Sin(age * 1.6f + swaySeed), 0f, Mathf.Cos(age * 1.1f + swaySeed)) * 0.12f * (1f - k);
+                    transform.position = ApproachPoint(approachFrom, approachView, Anchor.position, k) + rock;
+                    transform.Rotate(new Vector3(40f, 70f, 20f) * dt * (1f - k), Space.Self);
                     if (approachT >= 1f) State = Phase.Resting;
                     break;
 

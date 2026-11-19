@@ -8,12 +8,13 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
 {
     /// <summary>
     /// Estímulos de la fase tranquila (#10), según el nivel de la escalera (diseno-sesion.md):
-    ///   0: una hoja cada ~5 s, a más de 2 m.
-    ///   1: hojas y semillas cada ~4 s, entre 0,5 y 1 m.
-    ///   2: además, un elemento se posa sobre el brazo cada ~10 s y se queda 3 s.
-    ///   3: además, ráfaga de 3 a 5 elementos sobre el brazo cada ~20 s y el pájaro en la rama.
-    ///   4: además, la mariposa se posa sobre el brazo entre 5 y 10 s, una vez por fase.
+    ///   0: una hoja cada ~4 s, a más de 2 m.
+    ///   1: hojas y semillas cada ~3,5 s, entre 0,5 y 1 m.
+    ///   2: además, un elemento se posa sobre el brazo cada ~8 s y se queda 4 s.
+    ///   3: además, ráfaga de 3 a 5 elementos sobre el brazo cada ~16 s y el pájaro en la rama.
+    ///   4: además, la mariposa se posa sobre el brazo entre 5 y 10 s, hasta dos veces por fase.
     /// Nada aparece de golpe en el campo de visión: todo entra desde arriba o desde los lados.
+    /// Lo que va al brazo pasa antes frente al paciente, para que lo vea venir.
     /// Si el brazo se mueve de golpe, lo que está posado se suelta.
     /// </summary>
     public class StimulusDirector : MonoBehaviour, IPausable
@@ -28,11 +29,13 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
         public Material leafGreen, leafYellow, seed, birdBody, birdWing, butterflyWing;
 
         [Header("Ritmo (s)")]
-        public float farLeafEvery = 5f;
-        public float nearEvery = 4f;
-        public float landEvery = 10f;
-        public float landStay = 3f;
-        public float burstEvery = 20f;
+        public float farLeafEvery = 4f;
+        public float nearEvery = 3.5f;
+        public float landEvery = 8f;
+        public float landStay = 4f;
+        public float burstEvery = 16f;
+        [Tooltip("Visitas de la mariposa por fase tranquila en el nivel 4, separadas por al menos 25 s.")]
+        public int butterflyVisitsPerPhase = 2;
         [Tooltip("Velocidad de la muñeca (m/s) desde la que se sueltan los elementos posados.")]
         public float releaseSpeed = 1f;
 
@@ -47,7 +50,7 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
         readonly List<FallingElement> elements = new List<FallingElement>();
         readonly System.Random rng = new System.Random(17);
         float farTimer, nearTimer, landTimer, burstTimer, butterflyTimer;
-        bool butterflyDoneThisPhase;
+        int butterflyVisits;
         SessionStep lastStep;
 
         void Awake()
@@ -95,7 +98,7 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
             farTimer += dt; nearTimer += dt; landTimer += dt; burstTimer += dt; butterflyTimer += dt;
 
             if (level == 0 && farTimer >= farLeafEvery) { farTimer = 0f; FallAround(2.5f, 5f, ElementKind.Leaf); }
-            if (level >= 1 && nearTimer >= nearEvery * (level >= 2 ? 1.5f : 1f))
+            if (level >= 1 && nearTimer >= nearEvery * (level >= 2 ? 1.3f : 1f))
             {
                 nearTimer = 0f;
                 FallAround(0.5f, 1f, rng.Next(3) == 0 ? ElementKind.Seed : ElementKind.Leaf);
@@ -108,13 +111,16 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
                 if (Bird.State == Bird.Phase.Away && branchPoint != null)
                     Bird.Arrive(branchPoint.position, branchPoint.position + new Vector3(-14f, 6f, 10f));
             }
-            if (level == 4 && !butterflyDoneThisPhase && butterflyTimer >= 6f && Butterfly.State == Butterfly.Phase.Away)
+            bool butterflyDue = butterflyVisits == 0 ? butterflyTimer >= 6f : butterflyTimer >= 25f;
+            if (level == 4 && butterflyVisits < butterflyVisitsPerPhase && butterflyDue && Butterfly.State == Butterfly.Phase.Away)
             {
                 var anchor = FreeAnchor();
-                if (anchor != null)
+                var cam = Camera.main;
+                if (anchor != null && cam != null)
                 {
-                    Butterfly.Visit(Camera.main.transform.position, anchor, 5f + (float)rng.NextDouble() * 5f);
-                    butterflyDoneThisPhase = true;
+                    Butterfly.Visit(cam.transform.position, cam.transform.forward, anchor, 5f + (float)rng.NextDouble() * 5f);
+                    butterflyVisits++;
+                    butterflyTimer = 0f;
                 }
             }
         }
@@ -123,7 +129,7 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
         {
             lastStep = step;
             farTimer = nearTimer = landTimer = burstTimer = butterflyTimer = 0f;
-            butterflyDoneThisPhase = false;
+            butterflyVisits = 0;
             if (step.kind != StepKind.CalmPhase)
             {
                 // Fuera de la fase tranquila: lo posado cae con calma y las criaturas se van.
@@ -148,16 +154,24 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
 
         void LandOnArm(int count)
         {
-            if (arm == null) return;
+            var cam = Camera.main;
+            if (arm == null || cam == null) return;
             Vector3 c = patientAnchor != null ? patientAnchor.position : Vector3.zero;
+            Vector3 head = cam.transform.position;
+            Vector3 fwd = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
+            fwd = fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward;
+            Vector3 right = Vector3.Cross(Vector3.up, fwd);
             for (int i = 0; i < count; i++)
             {
                 var anchor = FreeAnchor();
                 var e = Free(rng.Next(3) == 0 ? ElementKind.Seed : ElementKind.Leaf);
                 if (anchor == null || e == null) return;
-                // Entra desde arriba y un poco de costado, nunca de frente a la cara.
-                Vector3 side = Quaternion.Euler(0f, rng.Next(-60, 60), 0f) * Vector3.right * (rng.Next(2) == 0 ? -0.5f : 0.5f);
-                e.LandOn(anchor, anchor.position + side + Vector3.up * 1.4f, landStay, c.y, rng);
+                // Pasa frente al paciente, a ~1 m y a la altura de los ojos, para que la vea venir.
+                // Entra desde arriba (fuera de la vista), nunca de frente a la cara.
+                Vector3 view = head + fwd * (0.9f + (float)rng.NextDouble() * 0.3f)
+                               + right * (((float)rng.NextDouble() - 0.5f) * 0.7f) + Vector3.down * 0.05f;
+                Vector3 start = view + Vector3.up * 1.3f;
+                e.LandOn(anchor, start, view, landStay, c.y, rng, i * 0.8f);
             }
         }
 

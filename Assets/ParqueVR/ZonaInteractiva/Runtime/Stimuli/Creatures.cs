@@ -91,8 +91,8 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
     }
 
     /// <summary>
-    /// Mariposa low-poly (F7e): ronda al paciente, se acerca despacio y se posa sobre el brazo entre
-    /// 5 y 10 s. Si el brazo se mueve de golpe, se levanta.
+    /// Mariposa low-poly (F7e): entra por un costado, revolotea unos segundos frente al paciente
+    /// (donde se ve) y se posa sobre el brazo entre 5 y 10 s. Si el brazo se mueve de golpe, se levanta.
     /// </summary>
     public class Butterfly : MonoBehaviour
     {
@@ -102,9 +102,9 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
         public Transform Anchor { get; private set; }
 
         Transform leftWing, rightWing;
-        Vector3 center, from;
-        float t, angle, stay, flap;
-        const float CircleSeconds = 6f, LandSeconds = 2.5f, LeaveSeconds = 3f;
+        Vector3 front, right, entry, from;
+        float t, stay, flap;
+        const float EnterSeconds = 2.5f, CircleSeconds = 8f, LandSeconds = 3f, LeaveSeconds = 3f;
 
         public static Butterfly Create(Transform parent, Material wingMat, Material body)
         {
@@ -119,16 +119,31 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
             return b;
         }
 
-        public void Visit(Vector3 patientHead, Transform anchor, float seconds)
+        /// <param name="forward">Hacia dónde mira el paciente (se aplana): ahí revolotea.</param>
+        public void Visit(Vector3 patientHead, Vector3 forward, Transform anchor, float seconds)
         {
             if (State != Phase.Away) return;
             gameObject.SetActive(true);
-            center = patientHead + Vector3.down * 0.3f;
+            Vector3 fwd = Vector3.ProjectOnPlane(forward, Vector3.up);
+            fwd = fwd.sqrMagnitude > 1e-4f ? fwd.normalized : Vector3.forward;
+            right = Vector3.Cross(Vector3.up, fwd);
+            // Revolotea a unos 80 cm, un poco bajo la línea de los ojos, donde se ve sin girar la cabeza.
+            front = patientHead + fwd * 0.8f + Vector3.down * 0.2f;
+            // Entra por un costado, desde fuera de la vista, nunca de frente a la cara.
+            entry = patientHead + right * (UnityEngine.Random.value < 0.5f ? -1.4f : 1.4f) + fwd * 0.5f + Vector3.up * 0.2f;
+            transform.position = entry;
             Anchor = anchor;
             stay = seconds;
-            angle = 120f; // entra por un costado, no de frente
-            t = 0f;
+            t = -EnterSeconds / CircleSeconds;
             State = Phase.Circling;
+        }
+
+        /// <summary>Figura de ocho frente al paciente: 35 cm a cada lado, con subidas y bajadas suaves.</summary>
+        public static Vector3 Hover(Vector3 front, Vector3 right, float t)
+        {
+            float w = t * Mathf.PI * 2f * 1.5f; // un ocho y medio durante la ronda
+            Vector3 fwd = Vector3.Cross(right, Vector3.up);
+            return front + right * Mathf.Sin(w) * 0.35f + Vector3.up * Mathf.Sin(w * 2f) * 0.1f + fwd * Mathf.Cos(w) * 0.12f;
         }
 
         public void Leave()
@@ -152,9 +167,9 @@ namespace ParqueVR.ZonaInteractiva.Stimuli
             {
                 case Phase.Circling:
                     t += dt / CircleSeconds;
-                    angle += dt * 25f;
-                    float radius = Mathf.Lerp(1.3f, 0.7f, t);
-                    Vector3 p = center + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius + Vector3.up * Mathf.Sin(t * 6f) * 0.08f;
+                    Vector3 p = Hover(front, right, Mathf.Max(0f, t));
+                    if (t < 0f) // entrando desde el costado hacia la ronda
+                        p = Vector3.Lerp(entry, p, Mathf.SmoothStep(0f, 1f, 1f + t * CircleSeconds / EnterSeconds));
                     Face(p);
                     if (t >= 1f) { from = transform.position; t = 0f; State = Phase.Landing; }
                     break;
