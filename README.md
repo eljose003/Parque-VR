@@ -123,6 +123,19 @@ Las pruebas automáticas corren en el editor, sin visor (*Window → General →
 /Applications/Unity/Hub/Editor/6000.6.2f1/Unity.app/Contents/MacOS/Unity -batchmode -projectPath . -buildTarget Android -runTests -testPlatform PlayMode -testResults resultados.xml
 ```
 
+## Cuestionario de evaluación
+
+`docs/Cuestionario_RV.xlsx` reúne las preguntas que se le hacen al participante antes y después de la sesión, sin el visor puesto. Cada respuesta se anota en la columna *Respuesta*, que tiene una lista desplegable con los valores de la escala.
+
+| Hoja | Cuándo | Qué mide | Escala |
+|---|---|---|---|
+| Dolor | Antes (A1–A3) y después (B1–B5) | Antes: intensidad y desagrado del dolor actual, y ansiedad por la sesión. Después: intensidad y desagrado del dolor actual y, sobre la sesión, el peor dolor, el desagrado y el tiempo pensando en el dolor. | 0–10 |
+| Experiencia | Después (C1–C4) | Molestia por los estímulos, mareo, náuseas y entretenimiento. | 0–10 |
+| Presencia y embodiment | Después (ítems 1–10) | Presencia física (ítems 1–5) y autopresencia (ítems 6–10). | 1–5 |
+| Fuentes y protocolo | — | Referencia de cada pregunta, orden de aplicación y criterios de análisis. | — |
+
+Las adaptaciones y las preguntas propias no forman un instrumento validado: las referencias respaldan lo que se mide, no el cuestionario completo. El detalle está en la hoja *Fuentes y protocolo*.
+
 ## Estructura
 
 ```
@@ -132,6 +145,7 @@ Assets/ParqueVR/
 ├─ ZonaSegura/        adaptador que abre la zona segura con el rig de Meta
 └─ ZonaInteractiva/   zona interactiva
 docs/zona-interactiva/  diseño de la sesión y plan de desarrollo
+docs/Cuestionario_RV.xlsx  cuestionario de evaluación antes y después de la sesión
 ```
 
 Las tareas están en el [proyecto de GitHub](https://github.com/users/eljose003/projects/2).

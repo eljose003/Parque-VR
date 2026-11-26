@@ -103,11 +103,12 @@ Todo se registra en la companion app, sin el visor puesto. La app del Quest no m
 
 | Medición | Pre | Post | Quién la registra |
 |---|---|---|---|
-| Escala de dolor 0–10 | Sí | Sí | Terapeuta, según lo que indica el paciente |
+| Dolor y ansiedad, 0–10 (hoja *Dolor*) | Sí (A1–A3) | Sí (B1–B5) | Terapeuta, según lo que indica el paciente |
+| Experiencia y tolerancia, 0–10 (hoja *Experiencia*) | No | Sí (C1–C4) | Terapeuta, según lo que indica el paciente |
+| Presencia y autopresencia, 1–5 (hoja *Presencia y embodiment*) | No | Sí (ítems 1–10) | Terapeuta lee las preguntas y anota las respuestas |
 | Umbral táctil | Sí | Sí | Terapeuta |
-| Cuestionario de embodiment | No | Sí | Terapeuta lee las preguntas y anota las respuestas |
 
-El instrumento exacto de umbral táctil y las preguntas del cuestionario de embodiment están pendientes.
+Las preguntas, las escalas y las fuentes de las tres primeras mediciones están en [`docs/Cuestionario_RV.xlsx`](../Cuestionario_RV.xlsx), descrito en el README. Las adaptaciones y las preguntas propias no forman un instrumento validado. El instrumento de umbral táctil sigue pendiente.
 
 ## Catálogo de elementos
 
@@ -194,7 +195,7 @@ Lo define el diseño de la zona segura (#18) y lo implementan #31 y #23. Desde l
 1. Si la preparación (selección y calibración del brazo) se hace en passthrough y queda fuera de los 9 min.
 2. Si el terapeuta puede fijar o saltar niveles de la escalera desde la companion app. Afecta a #13 y al canal con la companion app.
 3. Si se descarta el nivel 4 (mariposa) en la etapa 3 cuando el paciente volvió de la zona segura durante esa misma etapa.
-4. Instrumento de umbral táctil y preguntas del cuestionario de embodiment.
+4. Instrumento de umbral táctil. Las preguntas del cuestionario de embodiment ya están en `docs/Cuestionario_RV.xlsx`.
 5. Elegir los assets entre los candidatos del catálogo y decidir si se compra el pájaro (USD 12).
 6. Validación de tiempos y niveles con el equipo clínico de COANIQUEM.
 
