@@ -5,6 +5,8 @@ App de realidad virtual para Meta Quest 3 que acompaña la rehabilitación de pa
 - **Zona interactiva:** el paciente, sentado en un parque low-poly, recolecta flores y recibe estímulos graduales sobre un brazo virtual. Está en construcción; ver el [plan de desarrollo](docs/zona-interactiva/plan-desarrollo.md).
 - **Zona segura:** un parque tranquilo con respiración guiada, al que el paciente puede ir en cualquier momento.
 
+**Para usar Parque VR con pacientes:** el [instructivo para COANIQUEM](docs/instructivo-coaniquem.md) explica qué equipo y aplicaciones se necesitan, cómo prepararlos y cómo conducir una sesión. Este README está pensado para quienes desarrollan el proyecto.
+
 ## Requisitos
 
 - **Unity 6000.6.2f1** desde Unity Hub, con el módulo **Android Build Support** (incluye Android SDK, NDK y OpenJDK). Sin ese módulo el proyecto abre, pero no compila para el Quest.
@@ -144,6 +146,7 @@ Assets/ParqueVR/
 ├─ Core/              común a todo el proyecto: configuración de Meta, compilación y vista sin visor
 ├─ ZonaSegura/        adaptador que abre la zona segura con el rig de Meta
 └─ ZonaInteractiva/   zona interactiva
+docs/instructivo-coaniquem.md  instructivo de uso para COANIQUEM
 docs/zona-interactiva/  diseño de la sesión y plan de desarrollo
 docs/Cuestionario_RV.xlsx  cuestionario de evaluación antes y después de la sesión
 ```
